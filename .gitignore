@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build & test outputs
+dist/
+dist-ssr/
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+*.local
+
+# Environment files & secrets (keep ONLY safe templates, ignore all local overrides & credentials)
+.env
+.env.local
+.env.*.local
+.env.production
+.env.staging
+!.env.example
+!.env.development
+!.env.production.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+
+# TypeScript / Vite caches
+*.tsbuildinfo
+.vite/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Editor, IDE & OS
+*.code-workspace
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,181 @@
+name: Frontend CI/CD Pipeline (React + Vite + TypeScript)
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+      - 'feature/**'
+      - 'release/**'
+      - 'hotfix/**'
+  pull_request:
+    branches:
+      - main
+      - develop
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  pull-requests: write # Necesar pentru comentariile automate de Code Coverage în PR-uri
+
+env:
+  NODE_VERSION: '22'
+
+jobs:
+  # ============================================================================
+  # JOB 1: CONTINUOUS INTEGRATION (Security, Lint, Types, Unit Tests, Build)
+  # ============================================================================
+  ci:
+    name: 1. CI - Security, Quality Gates & Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Frontend Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js ${{ env.NODE_VERSION }} (with npm cache)
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: package-lock.json
+
+      - name: Install Dependencies (Deterministic)
+        run: npm ci
+
+      - name: Security Audit (High/Critical Vulnerabilities)
+        run: npm audit --audit-level=high
+
+      - name: TypeScript Type-Checking (src & e2e)
+        run: npm run typecheck
+
+      - name: ESLint Code Quality Check
+        run: npm run lint
+
+      - name: Prettier Formatting Check
+        run: npm run format:check
+
+      - name: Run Unit Tests with Coverage (Vitest)
+        run: npm test -- --coverage
+
+      - name: Validate Production Build
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL || '/api' }}
+          VITE_APP_NAME: ${{ vars.VITE_APP_NAME || 'SupplyChain Enterprise ERP' }}
+          VITE_APP_ENV: production
+          VITE_BASE_PATH: ${{ vars.VITE_BASE_PATH || '/' }}
+        run: npm run build
+
+      - name: Verify Production Dist Output & Bundle Size
+        run: |
+          test -f dist/index.html
+          ls -lh dist/assets/
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist-bundle
+          path: dist/
+          retention-days: 7
+          if-no-files-found: error
+
+  # ============================================================================
+  # JOB 2: E2E TESTING & LIGHTHOUSE AUDIT (Runs on the built artifact)
+  # ============================================================================
+  e2e-and-audit:
+    name: 2. QA - Playwright E2E & Lighthouse Audit
+    needs: [ci]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Frontend Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Download Build Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-dist-bundle
+          path: dist/
+
+      - name: Install Playwright Browsers (Chromium only for speed)
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright E2E Tests
+        run: npx playwright test
+
+      - name: Upload Playwright Report (on failure)
+        uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+
+      - name: Lighthouse Performance & Accessibility Audit
+        uses: treosh/lighthouse-ci-action@v12
+        with:
+          staticDistDir: ./dist
+          uploadArtifacts: true
+          temporaryPublicStorage: true
+
+  # ============================================================================
+  # JOB 3: CONTINUOUS DEPLOYMENT (Inject Prod Env & Deploy on merge to main)
+  # ============================================================================
+  deploy:
+    name: 3. CD - Production Build & Deploy
+    needs: [ci, e2e-and-audit]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout Frontend Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js ${{ env.NODE_VERSION }} (with npm cache)
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: package-lock.json
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Build Production Bundle with Production Backend URL
+        env:
+          VITE_API_BASE_URL: ${{ secrets.PROD_API_BASE_URL || vars.VITE_API_BASE_URL || '/api' }}
+          VITE_APP_NAME: ${{ vars.VITE_APP_NAME || 'SupplyChain Enterprise ERP' }}
+          VITE_APP_ENV: production
+          VITE_BASE_PATH: ${{ vars.VITE_BASE_PATH || '/' }}
+        run: |
+          npm run build
+          cp dist/index.html dist/404.html
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload GitHub Pages Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
