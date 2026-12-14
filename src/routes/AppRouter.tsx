@@ -408,4 +408,6 @@ function buildGroupSiblingsMap(routes: RouteObject[]): Record<string, Breadcrumb
 
 export const ROUTE_GROUP_SIBLINGS = buildGroupSiblingsMap(APP_ROUTES);
 
-export const router = createBrowserRouter(APP_ROUTES);
+export const router = createBrowserRouter(APP_ROUTES, {
+  basename: import.meta.env.BASE_URL,
+});
