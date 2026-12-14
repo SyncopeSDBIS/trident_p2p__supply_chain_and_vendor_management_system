@@ -62,10 +62,10 @@ function resolveBackendDir() {
     }
   }
 
-  console.error("\n[Full-Stack] Nu s-a gasit repository-ul de backend (docker-compose.yml).");
-  console.error("[Full-Stack] Cai relative verificate:", candidates.join(", "));
+  console.error("\n[Full-Stack] Backend repository not found (missing docker-compose.yml).");
+  console.error("[Full-Stack] Checked relative paths:", candidates.join(", "));
   console.error(
-    "[Full-Stack] Seteaza BACKEND_REPO_DIR (ex: BACKEND_REPO_DIR=../app) in .env.local sau in mediul de sistem.\n"
+    "[Full-Stack] Clone the backend repo (https://github.com/SyncopeSDBIS/supply_chain_and_vendor_management_system) as a sibling folder or set BACKEND_REPO_DIR in .env.local.\n"
   );
   process.exit(1);
 }
@@ -73,9 +73,9 @@ function resolveBackendDir() {
 function checkDockerDaemon() {
   const res = spawnSync("docker", ["info"], { stdio: "ignore" });
   if (res.status !== 0) {
-    console.error("\n[Full-Stack] Docker daemon nu ruleaza.");
+    console.error("\n[Full-Stack] Docker daemon is not running.");
     console.error(
-      "[Full-Stack] Porneste Docker Desktop (sau serviciul Docker) si incearca din nou.\n"
+      "[Full-Stack] Start Docker Desktop (or the Docker service) and try again.\n"
     );
     process.exit(1);
   }
@@ -122,14 +122,14 @@ async function waitForBackendReady(healthUrl, backendDir, timeoutMs = 240_000) {
   let attempt = 0;
 
   console.log(
-    `[Full-Stack] Asteptare DB (PostgreSQL + Flyway seed) + RabbitMQ + Backend (${healthUrl})...`
+    `[Full-Stack] Waiting for DB (PostgreSQL + Flyway seed) + RabbitMQ + Backend (${healthUrl})...`
   );
 
   while (Date.now() - start < timeoutMs) {
     const probe = await probeBackendHealth(healthUrl);
     if (probe.up) {
       const elapsedSec = ((Date.now() - start) / 1000).toFixed(1);
-      console.log(`[Full-Stack] Backend si baza de date sunt HEALTHY (${elapsedSec}s).`);
+      console.log(`[Full-Stack] Backend and database are HEALTHY (${elapsedSec}s).`);
       return;
     }
 
@@ -139,7 +139,7 @@ async function waitForBackendReady(healthUrl, backendDir, timeoutMs = 240_000) {
       const healthDetail = probe.httpStatus
         ? ` — HTTP ${probe.httpStatus} (status=${probe.bodyStatus ?? "unknown"})`
         : "";
-      console.log(`[Full-Stack] Inca se initializeaza... (${elapsedSec}s scurse${healthDetail})`);
+      console.log(`[Full-Stack] Still initializing... (${elapsedSec}s elapsed${healthDetail})`);
 
       const ps = spawnSync("docker", ["compose", "ps", "--format", "{{.Service}}:{{.State}} ({{.Health}})"], {
         cwd: backendDir,
@@ -147,7 +147,7 @@ async function waitForBackendReady(healthUrl, backendDir, timeoutMs = 240_000) {
       });
       if (ps.status === 0 && ps.stdout.includes("app:exited")) {
         console.error(
-          "[Full-Stack] Containerul backend (app) s-a oprit neasteptat. Ultimele log-uri:"
+          "[Full-Stack] Backend container (app) exited unexpectedly. Recent logs:"
         );
         spawnSync("docker", ["compose", "logs", "--tail", "40", "app"], {
           cwd: backendDir,
@@ -157,7 +157,7 @@ async function waitForBackendReady(healthUrl, backendDir, timeoutMs = 240_000) {
       }
       if (ps.status === 0 && ps.stdout.includes("app:running (unhealthy)")) {
         console.error(
-          "[Full-Stack] Containerul backend (app) este UNHEALTHY. Ultimele log-uri:"
+          "[Full-Stack] Backend container (app) is UNHEALTHY. Recent logs:"
         );
         spawnSync("docker", ["compose", "logs", "--tail", "40", "app"], {
           cwd: backendDir,
@@ -170,20 +170,20 @@ async function waitForBackendReady(healthUrl, backendDir, timeoutMs = 240_000) {
     await new Promise((resolve) => setTimeout(resolve, 2000));
   }
 
-  console.error(`[Full-Stack] Timeout (${timeoutMs / 1000}s) la asteptarea ${healthUrl}.`);
-  console.error("[Full-Stack] Verifica log-urile cu: docker compose logs -f app");
+  console.error(`[Full-Stack] Timeout (${timeoutMs / 1000}s) waiting for ${healthUrl}.`);
+  console.error("[Full-Stack] Inspect logs with: docker compose logs -f app");
   process.exit(1);
 }
 
 function startVite() {
   const viteBin = path.join(uiRoot, "node_modules", "vite", "bin", "vite.js");
   if (!fs.existsSync(viteBin)) {
-    console.error('[Full-Stack] node_modules lipseste. Ruleaza "npm install" mai intai.');
+    console.error('[Full-Stack] node_modules is missing. Run "npm install" first.');
     process.exit(1);
   }
 
   const devPort = process.env.VITE_DEV_PORT || "5173";
-  console.log(`\n[Full-Stack] Pornire Frontend Vite pe http://localhost:${devPort} ...\n`);
+  console.log(`\n[Full-Stack] Starting Vite Frontend at http://localhost:${devPort} ...\n`);
 
   const child = spawn(process.execPath, [viteBin], {
     cwd: uiRoot,
@@ -216,10 +216,10 @@ async function main() {
   if (isStop) {
     checkDockerDaemon();
     console.log(
-      `[Full-Stack] Oprire servicii backend (PostgreSQL, RabbitMQ, App) din ${backendDir}...`
+      `[Full-Stack] Stopping backend services (PostgreSQL, RabbitMQ, App) in ${backendDir}...`
     );
     runDockerCompose(backendDir, ["down"]);
-    console.log("[Full-Stack] Toate containerele au fost oprite.");
+    console.log("[Full-Stack] All backend containers have been stopped.");
     return;
   }
 
@@ -234,11 +234,11 @@ async function main() {
   const alreadyHealthy = await isBackendHealthy(healthUrl);
   if (alreadyHealthy) {
     console.log(
-      `[Full-Stack] Backend-ul raspunde deja la ${healthUrl} (UP). Se reutilizeaza instanta activa.`
+      `[Full-Stack] Backend is already responding at ${healthUrl} (UP). Reusing active instance.`
     );
   } else {
     checkDockerDaemon();
-    console.log(`[Full-Stack] Orchestrare backend din repository-ul frate: ${backendDir}`);
+    console.log(`[Full-Stack] Orchestrating backend from sibling repository: ${backendDir}`);
     const composeArgs = skipBuild
       ? ["up", "-d", "postgres", "rabbitmq", "app"]
       : ["up", "-d", "--build", "postgres", "rabbitmq", "app"];
@@ -257,6 +257,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error("[Full-Stack] Eroare fatala:", err);
+  console.error("[Full-Stack] Fatal error:", err);
   process.exit(1);
 });

@@ -1,381 +1,353 @@
 # TRIDENT — Supply Chain Enterprise ERP (Frontend UI)
 
-Interfață web enterprise **Procure-to-Pay (P2P)** construită cu **React 18**, **TypeScript**, **Vite**, **Tailwind CSS**, **Radix UI**, **TanStack Query / Table**, **React Hook Form + Zod** și **Zustand**, proiectată pentru operare ERP de mare densitate și integrată 1:1 cu backend-ul modular **Spring Boot 3.3.5** din repository-ul frate (`../app`).
+Enterprise **Procure-to-Pay (P2P)**, **Quality Assurance (ISO 2859-1 AQL / NCR-8D)**, and **Financial Treasury** web application built with **React 18**, **TypeScript**, **Vite**, **Tailwind CSS**, **Radix UI**, **TanStack Query / Table**, **React Hook Form + Zod**, **Stripe Elements**, and **Zustand**.
+
+This project uses a **polyrepo architecture** paired 1:1 with the Spring Boot 3.3.5 modular backend:
+
+- **Frontend UI Repository (this repo):** [SyncopeSDBIS/trident_p2p__supply_chain_and_vendor_management_system](https://github.com/SyncopeSDBIS/trident_p2p__supply_chain_and_vendor_management_system)
+- **Backend API Repository:** [SyncopeSDBIS/supply_chain_and_vendor_management_system](https://github.com/SyncopeSDBIS/supply_chain_and_vendor_management_system)
 
 ---
 
-## Cuprins
+## Table of Contents
 
-1. [Arhitectură & Comunicare Backend–Frontend](#1-arhitectură--comunicare-backendfrontend)
-2. [Cerințe Preliminare](#2-cerințe-preliminare)
-3. [Configurare & Variabile de Mediu](#3-configurare--variabile-de-mediu)
-4. [Pornirea Aplicației (Backend + Frontend)](#4-pornirea-aplicației-backend--frontend)
-   - [Metoda A: Pornire completă cu 1 comandă (Docker Full-Stack + Vite)](#metoda-a-pornire-completă-cu-1-comandă-docker-full-stack--vite-recomandată)
-   - [Metoda B: Mod Hibrid Dev (PostgreSQL & RabbitMQ în Docker + Backend & Frontend local)](#metoda-b-mod-hibrid-dev-postgresql--rabbitmq-în-docker--backend--frontend-local)
-   - [Metoda C: PostgreSQL 17 Local Windows (port 5432) + Backend & Frontend local](#metoda-c-postgresql-17-local-windows-port-5432--backend--frontend-local)
-   - [Metoda D: Mod Rapid In-Memory H2 (fără Docker și fără PostgreSQL)](#metoda-d-mod-rapid-in-memory-h2-fără-docker-și-fără-postgresql)
-   - [Pornirea separată doar a Frontend-ului](#pornirea-separată-doar-a-frontend-ului)
-5. [URL-uri de Acces & Credențiale Infrastructură](#5-url-uri-de-acces--credențiale-infrastructură)
-6. [Autentificare, Conturi Demo & Roluri RBAC](#6-autentificare-conturi-demo--roluri-rbac)
-7. [Ghid de Utilizare a Aplicației (Fluxuri & Module ERP)](#7-ghid-de-utilizare-a-aplicației-fluxuri--module-erp)
-8. [Scripturi NPM, Build & Testare (Unit + E2E)](#8-scripturi-npm-build--testare-unit--e2e)
-9. [Structura Proiectului Frontend](#9-structura-proiectului-frontend)
-10. [Depanare Rapidă (Troubleshooting)](#10-depanare-rapidă-troubleshooting)
+1. [Polyrepo Architecture & Communication](#1-polyrepo-architecture--communication)
+2. [Prerequisites](#2-prerequisites)
+3. [Cloning Both Repositories (Polyrepo Setup)](#3-cloning-both-repositories-polyrepo-setup)
+4. [Environment Configuration & Stripe Test Mode](#4-environment-configuration--stripe-test-mode)
+5. [Running the Application (Backend + Frontend)](#5-running-the-application-backend--frontend)
+   - [Option A: One-Command Full-Stack Launch (Docker + Vite) — Recommended](#option-a-one-command-full-stack-launch-docker--vite--recommended)
+   - [Option B: Hybrid Dev Mode (Docker DB/RabbitMQ + Local Java & Vite)](#option-b-hybrid-dev-mode-docker-dbrabbitmq--local-java--vite)
+   - [Option C: Local PostgreSQL + Local Backend & Frontend](#option-c-local-postgresql--local-backend--frontend)
+   - [Option D: Fast In-Memory H2 Mode (No Docker / No PostgreSQL)](#option-d-fast-in-memory-h2-mode-no-docker--no-postgresql)
+   - [Running the Frontend Standalone](#running-the-frontend-standalone)
+6. [Service URLs & Infrastructure Credentials](#6-service-urls--infrastructure-credentials)
+7. [Authentication, Demo Accounts & RBAC Roles](#7-authentication-demo-accounts--rbac-roles)
+8. [Key ERP Features & End-to-End Workflows](#8-key-erp-features--end-to-end-workflows)
+9. [NPM Scripts, Build & Testing](#9-npm-scripts-build--testing)
+10. [Frontend Project Structure](#10-frontend-project-structure)
+11. [Troubleshooting](#11-troubleshooting)
 
 ---
 
-## 1. Arhitectură & Comunicare Backend–Frontend
+## 1. Polyrepo Architecture & Communication
 
-Proiectul funcționează într-o configurație **polyrepo** cu două foldere frate:
+Both repositories live as **sibling folders** inside a shared parent workspace directory:
 
-- **Backend (`../app`)**: Spring Boot 3.3.5 (Java 21), PostgreSQL 16/17 + Flyway (`V1..V21`), RabbitMQ 3.13 (AMQP + Transactional Outbox), Stripe simulation/webhooks, securitate JWT + RBAC. Ascultă pe **`http://localhost:8080`**.
-- **Frontend (`./ui`)**: SPA React + Vite. Ascultă pe **`http://localhost:5173`** și redirecționează automat prin proxy (`/api` și `/comenzi-data` în `vite.config.ts`) către `http://localhost:8080`.
+```text
+workspace/
+├── supply_chain_and_vendor_management_system/               # Backend (Spring Boot 3.3.5, Java 21, PostgreSQL, RabbitMQ)
+└── trident_p2p__supply_chain_and_vendor_management_system/  # Frontend (React 18, TypeScript, Vite)
+```
 
 ```text
 Browser (http://localhost:5173)
    │
-   ├──► Vite Dev Server (:5173) ──► React 18 SPA (JWT Bearer în localStorage)
+   ├──► Vite Dev Server (:5173) ──► React 18 SPA (JWT Bearer + Silent Refresh)
    │        │
-   │        └── Proxy /api/* & /comenzi-data/*
+   │        └── Vite Proxy (/api/*, /api/data-rest/*, /actuator/health)
    │                 ▼
    └──► Spring Boot Backend (:8080)
-             ├──► PostgreSQL (:5433 în Docker / :5432 local)
-             └──► RabbitMQ   (:5672 AMQP / :15672 Management UI)
+             ├──► PostgreSQL (:5433 in Docker / :5432 local)
+             ├──► RabbitMQ   (:5672 AMQP / :15672 Management UI)
+             └──► Stripe API (Test Mode PaymentIntents & Webhooks)
 ```
 
 ---
 
-## 2. Cerințe Preliminare
+## 2. Prerequisites
 
-- **Node.js 20+** (recomandat Node 22 LTS) și **npm**
-- **Java 21 JDK** (necesar doar dacă rulezi backend-ul local fără Docker)
-- **Docker Desktop** (recomandat pentru orchestrarea automată a PostgreSQL, RabbitMQ și backend-ului)
+- **Node.js 20+** (Node 22 LTS recommended) and **npm**
+- **Git**
+- **Docker Desktop** (recommended for automatic PostgreSQL, RabbitMQ, and Backend orchestration)
+- **Java 21 JDK** (required only if running the Spring Boot backend outside Docker)
+- **Stripe CLI** *(optional, only if you want live local webhook forwarding in addition to the built-in status sync fallback)*
 
-Verificare rapidă în PowerShell:
+Verify your local toolchain:
 
-```powershell
+```bash
 node -v
 npm -v
-java -version
 docker --version
+java -version
 ```
 
 ---
 
-## 3. Configurare & Variabile de Mediu
+## 3. Cloning Both Repositories (Polyrepo Setup)
 
-### Frontend (`./ui`)
+Clone both sibling repositories into the same parent directory:
 
-Fișierul `.env.development` este preconfigurat pentru dezvoltare locală:
+```bash
+mkdir trident-workspace
+cd trident-workspace
 
-```env
-VITE_API_BASE_URL=/api
-VITE_APP_NAME=SupplyChain Enterprise ERP
-VITE_APP_ENV=development
-```
+# 1. Clone Backend (Spring Boot)
+git clone https://github.com/SyncopeSDBIS/supply_chain_and_vendor_management_system.git
 
-Pentru suprascrieri locale (fără a modifica fișierele versionate), copiază `.env.example` în `.env.local`:
+# 2. Clone Frontend (React / Vite)
+git clone https://github.com/SyncopeSDBIS/trident_p2p__supply_chain_and_vendor_management_system.git
 
-| Variabilă | Implicit | Rol |
-| :--- | :--- | :--- |
-| `VITE_API_BASE_URL` | `/api` | Prefixul cererilor Axios (`/api` pentru proxy Vite sau URL complet în producție) |
-| `VITE_DEV_PORT` | `5173` | Portul serverului Vite |
-| `VITE_API_PROXY_TARGET` | `http://localhost:8080` | Ținta proxy pentru `/api`, `/comenzi-data` și `/actuator/health` |
-| `VITE_BASE_PATH` | `/` | Base path pentru build-ul static |
-| `BACKEND_REPO_DIR` | `../app` | Calea către repo-ul de backend folosit de `npm run dev` |
-
-### Backend (`../app`)
-
-Când pornești backend-ul local (fără `docker-compose.yml`), asigură următoarele variabile esențiale:
-
-- `JWT_SECRET`: cheie HMAC-SHA256 de minim 32 caractere (ex. `supplychain-local-dev-256bit-hmac-secret-key-do-not-use-in-prod`).
-- `SECURITY_SEED_DEFAULT_USERS=true`: activează crearea automată a conturilor demo la pornire (`admin`, `achizitor`, `inspector`, `contabil`, `gestionar`).
-
----
-
-## 4. Pornirea Aplicației (Backend + Frontend)
-
-Instalarea inițială a dependențelor frontend (o singură dată):
-
-```powershell
-cd ./ui
+# 3. Install Frontend dependencies
+cd trident_p2p__supply_chain_and_vendor_management_system
 npm install
 ```
 
-### Metoda A: Pornire completă cu 1 comandă (Docker Full-Stack + Vite) *(Recomandată)*
+> **Automatic Backend Detection:** The full-stack orchestrator (`scripts/dev-fullstack.mjs`) automatically detects the sibling backend folder at `../supply_chain_and_vendor_management_system` or `../app`. If your backend lives elsewhere, set `BACKEND_REPO_DIR` in `.env.local`.
 
-Scriptul `scripts/dev-fullstack.mjs` pornește automat PostgreSQL, RabbitMQ și containerul Spring Boot din `../app`, așteaptă ca `/actuator/health` să devină `UP` (inclusiv migrările Flyway și seed-ul de utilizatori), apoi pornește Vite pe `http://localhost:5173`.
+---
 
-1. Asigură-te că **Docker Desktop** este pornit.
-2. Rulează din `./ui`:
+## 4. Environment Configuration & Stripe Test Mode
 
-```powershell
-cd ./ui
+### Frontend (`.env.local` — never committed to Git)
+
+`.env.development` ships with safe local defaults (`VITE_API_BASE_URL=/api`). To add your Stripe Test Mode publishable key or custom paths, copy `.env.example` to `.env.local`:
+
+```bash
+cp .env.example .env.local
+```
+
+| Variable | Default | Purpose |
+| :--- | :--- | :--- |
+| `VITE_API_BASE_URL` | `/api` | Axios base URL (`/api` uses the Vite proxy; set full origin in production) |
+| `VITE_DEV_PORT` | `5173` | Local Vite dev server port |
+| `VITE_API_PROXY_TARGET` | `http://localhost:8080` | Proxy target for `/api`, `/api/data-rest`, and `/actuator/health` |
+| `VITE_BASE_PATH` | `/` | Public base path for static production builds |
+| `BACKEND_REPO_DIR` | `../supply_chain_and_vendor_management_system` | Relative or absolute path to the sibling backend repository |
+| `VITE_STRIPE_PUBLISHABLE_KEY` | *(empty)* | Stripe Test Mode publishable key (`pk_test_...`) for Checkout Elements |
+
+### Backend Environment Variables
+
+When running the backend locally (outside Docker Compose defaults), provide:
+
+- `JWT_SECRET`: HMAC-SHA256 signing key (minimum 32 characters).
+- `SECURITY_SEED_DEFAULT_USERS=true`: Seeds the 5 canonical demo RBAC accounts on startup.
+- `STRIPE_SECRET_KEY=sk_test_...` *(optional)*: Enables live Stripe Test Mode PaymentIntent creation.
+- `STRIPE_WEBHOOK_SECRET=whsec_...` *(optional)*: Verifies Stripe webhook signatures on `POST /api/v1/payments/webhook`.
+
+*(Optional Stripe CLI forwarding during local development:)*
+
+```bash
+stripe listen --forward-to http://localhost:8080/api/v1/payments/webhook
+```
+
+---
+
+## 5. Running the Application (Backend + Frontend)
+
+### Option A: One-Command Full-Stack Launch (Docker + Vite) — *Recommended*
+
+`scripts/dev-fullstack.mjs` starts PostgreSQL, RabbitMQ, and the Spring Boot backend via Docker Compose from the sibling backend repo, waits for Flyway migrations and `/actuator/health` to report `UP`, and then launches Vite at `http://localhost:5173`.
+
+1. Make sure **Docker Desktop** is running.
+2. Run from the frontend directory:
+
+```bash
 npm run dev
 ```
 
-Comenzi utile asociate:
+Useful companion commands:
 
-```powershell
-# Pornire fără rebuild de imagine Docker (mai rapid după prima rulare)
+```bash
+# Start without rebuilding the Docker image (faster on subsequent runs)
 node scripts/dev-fullstack.mjs --skip-build
 
-# Verificare stare containere Docker + healthcheck backend
+# Inspect container status and backend healthcheck
 npm run status:fullstack
 
-# Oprire completă containere backend (PostgreSQL, RabbitMQ, App)
+# Stop all backend containers (PostgreSQL, RabbitMQ, App)
 npm run stop:fullstack
 ```
 
 ---
 
-### Metoda B: Mod Hibrid Dev (PostgreSQL & RabbitMQ în Docker + Backend & Frontend local)
+### Option B: Hybrid Dev Mode (Docker DB/RabbitMQ + Local Java & Vite)
 
-Recomandată pentru debugging Java în IDE + HMR instant în frontend.
+Ideal for Java IDE debugging with instant Vite HMR.
 
-**Terminal 1 — Backend (`../app`):**
+**Terminal 1 — Backend (`../supply_chain_and_vendor_management_system`):**
 
 ```powershell
-cd ../app
+cd ../supply_chain_and_vendor_management_system
 $env:JWT_SECRET="supplychain-local-dev-256bit-hmac-secret-key-do-not-use-in-prod"
 $env:SECURITY_SEED_DEFAULT_USERS="true"
 .\scripts\run-app.ps1 -Profile 2
 ```
 
-*(Scriptul pornește containerele `postgres` pe port `5433` și `rabbitmq` pe `5672`/`15672`, apoi lansează `.\mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=postgres-docker`.)*
+**Terminal 2 — Frontend (`./trident_p2p__supply_chain_and_vendor_management_system`):**
 
-**Terminal 2 — Frontend (`./ui`):**
-
-```powershell
-cd ./ui
+```bash
 npm run dev:ui
 ```
 
 ---
 
-### Metoda C: PostgreSQL 17 Local Windows (port 5432) + Backend & Frontend local
+### Option C: Local PostgreSQL + Local Backend & Frontend
 
-Folosește o instanță PostgreSQL instalată nativ pe Windows (`localhost:5432`, DB `supplychain_db`, user `postgres`, parolă `1234` conform `application-postgres-local.properties`).
+Uses a native PostgreSQL instance on `localhost:5432` (configured in `application-postgres-local.properties`).
 
-1. *(Opțional, prima dată)* Creează baza de date locală:
-
-```powershell
-cd ../app
-.\scripts\db-manager.ps1 -Action local-create-db
-```
-
-2. **Terminal 1 — Backend (`../app`):**
+**Terminal 1 — Backend:**
 
 ```powershell
-cd ../app
+cd ../supply_chain_and_vendor_management_system
 $env:JWT_SECRET="supplychain-local-dev-256bit-hmac-secret-key-do-not-use-in-prod"
 $env:SECURITY_SEED_DEFAULT_USERS="true"
-# Opțional: dacă nu ai RabbitMQ local pornit, dezactivează listener-ul AMQP sau pornește doar rabbitmq în Docker
-# docker compose up -d rabbitmq
 .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=postgres-local,dev"
 ```
 
-3. **Terminal 2 — Frontend (`./ui`):**
+**Terminal 2 — Frontend:**
 
-```powershell
-cd ./ui
+```bash
 npm run dev:ui
 ```
 
 ---
 
-### Metoda D: Mod Rapid In-Memory H2 (fără Docker și fără PostgreSQL)
+### Option D: Fast In-Memory H2 Mode (No Docker / No PostgreSQL)
 
-Ideal pentru testare rapidă a interfeței fără baze de date externe (datele se păstrează în memorie pe durata rulării).
+Best for rapid UI evaluation with zero external infrastructure.
 
-**Terminal 1 — Backend (`../app`):**
+**Terminal 1 — Backend:**
 
 ```powershell
-cd ../app
+cd ../supply_chain_and_vendor_management_system
 $env:SPRING_PROFILES_ACTIVE="dev"
 $env:JWT_SECRET="supplychain-local-dev-256bit-hmac-secret-key-do-not-use-in-prod"
 $env:SECURITY_SEED_DEFAULT_USERS="true"
 .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=dev"
 ```
 
-**Terminal 2 — Frontend (`./ui`):**
+**Terminal 2 — Frontend:**
 
-```powershell
-cd ./ui
+```bash
 npm run dev:ui
 ```
 
 ---
 
-### Pornirea separată doar a Frontend-ului
+### Running the Frontend Standalone
 
-Dacă backend-ul rulează deja pe `http://localhost:8080`:
+If the backend is already running on `http://localhost:8080`:
 
-```powershell
-cd ./ui
+```bash
 npm run dev:ui
-```
-
-Pentru a opri containerele backend ulterior (din `../app`):
-
-```powershell
-.\scripts\stop-app.ps1          # Oprește containerele, păstrează volumele DB
-.\scripts\stop-app.ps1 -All     # Oprește și șterge volumele (reset complet DB)
 ```
 
 ---
 
-## 5. URL-uri de Acces & Credențiale Infrastructură
+## 6. Service URLs & Infrastructure Credentials
 
-| Serviciu | URL | Credențiale / Note |
+| Service | URL | Credentials / Notes |
 | :--- | :--- | :--- |
-| **Aplicația Web ERP (Vite UI)** | `http://localhost:5173` | Autentificare prin `/login` |
-| **Backend REST API** | `http://localhost:8080/api` | JWT Bearer (CORS activat pentru `localhost:*`) |
-| **Swagger UI (OpenAPI)** | `http://localhost:8080/swagger-ui.html` | Documentație interactivă endpoint-uri |
-| **OpenAPI JSON** | `http://localhost:8080/api-docs` | Specificație OpenAPI 3.0 |
-| **Actuator Healthcheck** | `http://localhost:8080/actuator/health` | Status DB, RabbitMQ, Outbox, Disk |
-| **RabbitMQ Management UI** | `http://localhost:15672` | User: `guest` / Parolă: `guest` |
-| **PostgreSQL (Docker)** | `localhost:5433` | DB: `supplychain_db` · User: `supplychain` · Pass: `supplychain_secret_change_in_prod` |
-| **PostgreSQL (Local Windows)** | `localhost:5432` | DB: `supplychain_db` · User: `postgres` · Pass: `1234` |
+| **TRIDENT ERP Web UI (Vite)** | `http://localhost:5173` | Sign in via `/login` |
+| **ERP Workflow & Help Guide** | `http://localhost:5173/system/help` | Live pipeline diagrams, status dictionary & RBAC matrix |
+| **Backend REST API** | `http://localhost:8080/api` | JWT Bearer auth + Silent Refresh (`/api/v1/auth/refresh`) |
+| **Swagger UI (OpenAPI)** | `http://localhost:8080/swagger-ui.html` | Interactive OpenAPI 3.0 documentation |
+| **Actuator Healthcheck** | `http://localhost:8080/actuator/health` | DB, RabbitMQ, Outbox, and Disk telemetry |
+| **RabbitMQ Management UI** | `http://localhost:15672` | Default dev: `guest` / `guest` |
+| **PostgreSQL (Docker)** | `localhost:5433` | DB: `supplychain_db` (see backend `docker-compose.yml`) |
 
 ---
 
-## 6. Autentificare, Conturi Demo & Roluri RBAC
+## 7. Authentication, Demo Accounts & RBAC Roles
 
-Când backend-ul pornește cu `SECURITY_SEED_DEFAULT_USERS=true` (activ implicit în profilul `dev` și în `npm run dev`), sunt create automat următoarele conturi (definite în `AutentificareCtrl.java`):
+When the backend starts with `SECURITY_SEED_DEFAULT_USERS=true`, 5 canonical RBAC accounts are seeded automatically:
 
-| Username | Parolă | Rol RBAC Canonic | Responsabilitate ERP |
+| Username | Password | Canonical Role | ERP Scope |
 | :--- | :--- | :--- | :--- |
-| `admin` | `admin123` | `ROLE_ADMIN` | Acces complet în toate modulele + HATEOAS Explorer + aprobare PO `> 50.000 RON` + impersonare |
-| `achizitor` | `achizitor123` | `ROLE_PROCUREMENT` | Creare/aprobare comenzi PO (`≤ 50.000 RON`), consultare furnizori AVL, livrări & loturi |
-| `contabil` | `contabil123` | `ROLE_FINANCE` | Facturi AP, reconciliere 3-Way Match, ordine de plată și trezorerie |
-| `inspector` | `inspector123` | `ROLE_QUALITY` | Calificare furnizori AVL, inspecții AQL (ISO 2859-1) și rapoarte NCR-8D |
-| `gestionar` | `gestionar123` | `ROLE_WAREHOUSE` | Recepții marfă la rampă, note NIR și inițiere inspecții loturi |
+| `admin` | `admin123` | `ROLE_ADMIN` | Full access across all modules, PO approvals `> 50,000 RON`, HATEOAS Explorer, role impersonation |
+| `achizitor` | `achizitor123` | `ROLE_PROCUREMENT` | Create/edit/approve POs (`≤ 50,000 RON`), AVL vendors, shipments & lots |
+| `contabil` | `contabil123` | `ROLE_FINANCE` | Supplier invoices (AP), 3-Way Match, NIR posting, Payment Orders & Stripe treasury |
+| `inspector` | `inspector123` | `ROLE_QUALITY` | AVL supplier qualification/re-evaluation, ISO 2859-1 AQL inspections & NCR-8D CAPA |
+| `gestionar` | `gestionar123` | `ROLE_WAREHOUSE` | Dock goods receiving, NIR generation & lot inspection triggers |
 
-### Schimbare de rol în timp real (doar `ROLE_ADMIN`)
-- După autentificare cu un cont **`ROLE_ADMIN`**, în bara de sus (**TopBar**), selectorul **Impersonate Role Context** apelează `POST /api/auth/impersonate` și emite un JWT valid pentru oricare din cele 5 roluri canonice (`ROLE_ADMIN`, `ROLE_PROCUREMENT`, `ROLE_FINANCE`, `ROLE_QUALITY`, `ROLE_WAREHOUSE`). Pentru rolurile non-admin, selectorul de impersonare nu este randat în DOM.
-  - `ROLE_CFO`: trezorerie și control financiar
-
----
-
-## 7. Ghid de Utilizare a Aplicației (Fluxuri & Module ERP)
-
-### Navigare & Instrumente Workspace
-- **Sidebar Rail colapsabil** (`220px` extins / `48px` colapsat): grupat pe `Workspace`, `Procurement`, `Finance & AP`, `Quality & AVL` și `System`, filtrat automat în funcție de rolul activ și cu contoare live pentru aprobări și excepții.
-- **TopBar (`44px`)**: include breadcrumb-uri ierarhice interactive, declanșator Command Palette (**`Ctrl+K`** / **`⌘K`**), selector **Active Legal Entity**, selector **Fiscal Period**, comutator densitate tabel (**`Grid: Dense / Std`**), comutator temă (**`Light / Dark`**) și **Active RBAC Context**.
-- **Command Center (`/`) & Executive Dashboard (`/dashboard`)**: KPI strip pe un rând cu cifre aliniate tabular și cozi operaționale directe pentru aprobări PO, facturi de reconciliat și alerte NCR-8D.
-
-### Fluxul complet End-to-End Procure-to-Pay (P2P)
-
-1. **Calificare Furnizori (`/quality/suppliers` — Approved Vendor List)**
-   - Click pe **Register Vendor** pentru a înregistra un furnizor candidat (intră în starea `InEvaluare`).
-   - Click pe **Approve AVL** pentru a-l califica (`Aprobat`), permițând plasarea de comenzi către el.
-   - Click pe orice rând din tabel pentru a deschide inspectorul lateral (Slide-Over Drawer).
-
-2. **Emitere Comandă de Achiziție (`/procurement/orders/new`)**
-   - Completează antetul comenzii (`Purchase Order #`, `Vendor (AVL)`, `Requested Delivery Date`, `Receiving Warehouse`) și liniile de articole (`SKU`, `Quantity`, `UoM`, `Unit Price`, `CCY`).
-   - Poți naviga rapid prin celulele tabelului cu **`Tab`** / **`Enter`** (`Enter` pe ultima celulă adaugă automat o linie nouă).
-   - La **Submit Purchase Order**, comanda este creată în starea `Solicitat` cu pragul RBAC calculat automat.
-
-3. **Aprobare, Loturi, Expediere & Recepție (`/procurement/orders/:id`)**
-   - **Workflow Bar**:
-     - `Solicitat` → **Aproba Comanda (RBAC)** (sau **Reject**).
-     - `Aprobat` → **Confirm Vendor Commitment** (data promisă de livrare).
-     - **Plan Lot**: planifică loturi fizice (`LOT-YYYY-XXXX`) în modalul dedicat.
-     - `Confirmat` → **Register Shipment (AWB)** (transportator + AWB, vizibile în tab-ul *Shipments & AWB*).
-     - `Confirmat` / `Expediat` → **Record Goods Receipt** (recepția cantitativă pe rampă declanșează generarea automată a **NIR**-ului în modulul financiar).
-     - `Receptionat` → **Close Order** pentru închiderea definitivă a dosarului.
-
-4. **Controlul Calității AQL & NCR-8D (`/quality/inspections`, `/quality/ncr`)**
-   - În **AQL Quality Inspections Queue**, selectează **Record Verdict** și introdu numărul de defecte găsite în eșantionul ISO 2859-1 (`n`, `Ac`, `Re`).
-   - Dacă defectele depășesc pragul `Ac`, sistemul respinge lotul și deschide automat un tichet **NCR-8D** în `/quality/ncr`, care poate fi închis după verificarea CAPA (`Close NCR`).
-
-5. **Recepție NIR, Facturare & 3-Way Match (`/finance/nir`, `/finance/invoices`, `/finance/reconciliation-3way`)**
-   - Consultă notele de intrare-recepție în **Goods Receipt Notes Register** (`/finance/nir`).
-   - Înregistrează factura furnizor în **Invoices Payable Register** (`/finance/invoices`) prin **Register Invoice**.
-   - Deschide **3-Way Matching Reconciliation Wizard** (`/finance/reconciliation-3way`), selectează factura și verifică matricea SKU (`PO ↔ NIR ↔ Factură`, toleranță `±2.0%`):
-     - Click **Execute 3-Way Match** (`Inregistrata` → `Reconciliata` sau `BlocataDiscrepante`).
-     - Click **Authorize Payment Order** pentru a genera și aproba ordinul de plată.
-
-6. **Trezorerie & Ordine de Plată (`/finance/payment-orders`)**
-   - Pentru ordinele în starea `Aprobat`, click **Transmit to Bank**, validează IBAN-ul beneficiarului și confirmă transmiterea.
-
-7. **Documente DMS & Explorator HAL (`/system/documents`, `/system/data-rest`)**
-   - **Document Archive (DMS)** permite atașarea și descărcarea fișierelor (`PDF`, `PNG`, `JPG`, `DOCX`, `XML`, max `15 MB`) pe comenzi, facturi și NCR-uri.
-   - **REST HAL Explorer** (accesibil pentru `ROLE_ADMIN`) permite inspectarea interactivă a resurselor Spring Data REST HATEOAS (`/comenzi-data`).
+- **Keep me signed in:** Checked stores JWT + 7-day Refresh Token in `localStorage`; unchecked stores in `sessionStorage` (cleared on tab close).
+- **Silent JWT Refresh:** On `401`, `apiClient.ts` performs a single-flight mutex refresh against `POST /api/v1/auth/refresh` and transparently replays the failed request.
+- **Global Multi-Tab Logout:** Signing out revokes both tokens server-side (`POST /api/v1/auth/logout`) and broadcasts `LOGOUT` across all open browser tabs via `BroadcastChannel`.
 
 ---
 
-## 8. Scripturi NPM, Build & Testare (Unit + E2E)
+## 8. Key ERP Features & End-to-End Workflows
 
-Toate comenzile de mai jos se rulează din `./ui`:
+- **Control Tower Dashboard (`/dashboard`)**: Live PostgreSQL KPIs, ECB/BNR multi-currency FX normalization (`RON`/`EUR`/`USD`), grouped trend chart, actionable deep-linked Action Queue, and System Health telemetry.
+- **Navigation & Productivity**: Switchable **Sidebar Rail** and **Enterprise Mega-Menu**, declarative **Breadcrumbs Bar** with entity siblings, pinned Quick Access bookmarks, **`Ctrl+K` Command Palette**, and adaptive **Dark / Light Mode**.
+- **Smart Data Tables (`DataTable`)**: Dynamic per-column sorting & faceted filtering (zero hardcoding), automatic **Scoped View** column collapsing when filtering by a single exact status, and click-to-inspect detail drawers.
+- **Backend-Driven Status Semantics & Help Center (`/system/help`)**: Every status badge features an interactive `(i)` popover fed from `GET /api/v1/metadata/dictionary` (business meaning, next action, immutability, allowed transitions), plus live interactive pipeline diagrams backed by PostgreSQL state counts (`GET /api/v1/metadata/workflows`).
+- **Complete P2P Lifecycle**:
+  1. **AVL Suppliers (`/quality/suppliers`)** — register, edit master data, approve, block, or trigger audited re-evaluation.
+  2. **Purchase Orders (`/procurement/orders`)** — draft editing, threshold approval, Return to Draft, vendor confirmation, lot planning, AWB shipping, partial/full receipt, Close Short, and Cancel.
+  3. **AQL Inspections & NCR-8D (`/quality/inspections`, `/quality/ncr`)** — ISO 2859-1 sampling verdicts, auto-opened NCR-8D, root cause (D4), CAPA (D5), verification (D7), re-open, escalate, cancel, and closure (D8).
+  4. **NIR, Invoices & 3-Way Match (`/finance/nir`, `/finance/invoices`, `/finance/reconciliation-3way`)** — ±2% ex-VAT tolerance check, multi-NIR aggregation, dispute resolution, audited variance override, GL posting, and reversal.
+  5. **Treasury & Stripe (`/finance/payment-orders`)** — Four-Eyes approval, Stripe Payment Element checkout, webhook + direct status sync, bank rejection retry, and cancellation.
+  6. **DMS & Spring Data REST Explorer (`/system/documents`, `/system/data-rest`)** — file attachments, HAL/JSON hypermedia navigator, `/search` query builder, Copy as `cURL`, 1-click `Prepare PATCH`, and live Audit Diff.
 
-| Script | Comandă | Scop |
+---
+
+## 9. NPM Scripts, Build & Testing
+
+Run from the frontend repository root:
+
+| Script | Command | Purpose |
 | :--- | :--- | :--- |
-| `npm run dev` | `node scripts/dev-fullstack.mjs` | Pornește backend Docker + PostgreSQL + RabbitMQ + Vite UI |
-| `npm run dev:ui` | `vite` | Pornește doar serverul de dezvoltare Vite (`:5173`) |
-| `npm run stop:fullstack` | `node scripts/dev-fullstack.mjs --stop` | Oprește containerele Docker din backend |
-| `npm run status:fullstack` | `node scripts/dev-fullstack.mjs --status` | Verifică statusul containerelor și `/actuator/health` |
-| `npm run typecheck` | `tsc -b --noEmit` | Verificare strictă TypeScript |
-| `npm run lint` | `eslint .` | Analiză statică ESLint |
-| `npm run format:check` | `prettier --check ...` | Verificare formatare cod Prettier |
-| `npm run build` | `tsc -b && vite build` | Build de producție în `dist/` |
-| `npm run preview` | `vite preview` | Previzualizare locală a build-ului `dist/` |
-| `npm test` | `vitest run` | Rulează testele unitare Vitest (`src/__tests__/`) |
-| `npm run test:e2e` | `tsx e2e/src/test-runner.ts` | Rulează suita Selenium E2E (necesită backend + UI pornite) |
+| `npm run dev` | `node scripts/dev-fullstack.mjs` | Orchestrate Docker backend + PostgreSQL + RabbitMQ + Vite UI |
+| `npm run dev:ui` | `vite` | Start Vite dev server only (`:5173`) |
+| `npm run stop:fullstack` | `node scripts/dev-fullstack.mjs --stop` | Stop backend Docker containers |
+| `npm run status:fullstack` | `node scripts/dev-fullstack.mjs --status` | Check container status and `/actuator/health` |
+| `npm run typecheck` | `tsc -b --noEmit` | Strict TypeScript type checking |
+| `npm run lint` | `eslint .` | Static ESLint analysis |
+| `npm run format:check` | `prettier --check ...` | Verify Prettier formatting |
+| `npm run build` | `tsc -b && vite build` | Production build to `dist/` |
+| `npm run preview` | `vite preview` | Preview production bundle locally |
+| `npm test` | `vitest run` | Run Vitest unit tests (`src/__tests__/`) |
+| `npm run test:e2e` | `tsx e2e/src/test-runner.ts` | Run Selenium E2E suite (requires running backend + UI) |
 
 ---
 
-## 9. Structura Proiectului Frontend
+## 10. Frontend Project Structure
 
 ```text
-ui/
-├── index.html                        # Shell HTML5, fonturi Inter + JetBrains Mono, favicon.svg
-├── public/favicon.svg                # Emblemă vectorială TRIDENT adaptivă light/dark
-├── tailwind.config.js                # Configurație Tailwind (darkMode: class, radii 4px/2px, brand #002B5B)
-├── vite.config.ts                    # Proxy /api & /comenzi-data -> http://localhost:8080
-├── scripts/dev-fullstack.mjs         # Orchestrator full-stack (Docker Compose + Vite)
-├── e2e/src/                          # Teste automate Selenium WebDriver (Auth + P2P)
+trident_p2p__supply_chain_and_vendor_management_system/
+├── index.html                        # HTML5 shell, Inter + JetBrains Mono fonts, PWA manifest
+├── public/                           # Adaptive light/dark favicon.svg & manifest.json
+├── scripts/dev-fullstack.mjs         # Polyrepo full-stack orchestrator (Docker Compose + Vite)
+├── e2e/src/                          # Selenium WebDriver E2E tests (Auth + P2P)
+├── vite.config.ts                    # Dev proxy (/api, /api/data-rest, /actuator/health -> :8080)
 └── src/
-    ├── App.tsx                       # QueryClientProvider, ErrorBoundary, sincronizare temă
-    ├── index.css                     # Design tokens CSS light/dark & tabular-nums
+    ├── App.tsx                       # QueryClientProvider, TabProvider, BreadcrumbProvider, ErrorBoundary
+    ├── index.css                     # Light/Dark design tokens & motion keyframes
     ├── components/
-    │   ├── brand/BrandLogo.tsx       # Componenta unică de brand TRIDENT
-    │   ├── layout/                   # AppShell, SidebarRail, TopBar, DynamicBreadcrumbs
-    │   ├── domain/                   # DataTable, KpiStrip, StatusBadge, 3-Way Match, WorkflowBar
-    │   └── ui/                       # Primitive Radix/Tailwind (Button, Input, Table, Dialog, Drawer)
-    ├── controllers/                  # Hook-uri de orchestrare (useAuthController, etc.)
-    ├── hooks/                        # useBreadcrumbs, useComandaWorkflowMutations
-    ├── models/                       # Tipuri DTO și scheme Zod
-    ├── routes/                       # AppRouter (lazy routes) + ProtectedRoute (RBAC)
-    ├── services/                     # Client Axios + servicii API per modul
-    ├── store/                        # Store Zustand (useUiStore: temă, sidebar, densitate, entitate)
-    └── views/                        # Paginile aplicației (auth, home, dashboard, procurement, finance, quality, system)
+    │   ├── brand/                    # BrandLogo & adaptive 5-act LoginSupplyChainMotion
+    │   ├── layout/                   # AppShell, SidebarRail, TopBar, TopMegaMenu, BreadcrumbsBar
+    │   ├── domain/                   # DataTable, StatusBadge, WorkflowActionBar, StripeCheckoutDialog, 3-Way Match
+    │   └── ui/                       # Radix/Tailwind primitives (Button, Input, Dialog, SlideOverDrawer, InfoBadgePopover)
+    ├── context/                      # TabContext (dynamic favicon/title, BroadcastChannel) & BreadcrumbContext
+    ├── hooks/                        # useBreadcrumbs, useTabManager, useMetadataDictionary, useComandaWorkflowMutations
+    ├── lib/                          # rbac.ts, queryClient.ts, utils.ts (ID shortening, currency formatting)
+    ├── models/                       # TypeScript DTOs & Zod validation schemas
+    ├── routes/                       # AppRouter (declarative RouteMeta + lazy views) & ProtectedRoute
+    ├── services/                     # apiClient (Silent JWT Refresh) & domain API services
+    ├── store/                        # Zustand UI store (theme, sidebar/mega-menu, density, toasts)
+    └── views/                        # Feature pages (auth, home, dashboard, procurement, finance, quality, system)
 ```
 
 ---
 
-## 10. Depanare Rapidă (Troubleshooting)
+## 11. Troubleshooting
 
-1. **`[Full-Stack] Docker daemon nu ruleaza`**
-   - Pornește **Docker Desktop** și așteaptă ca motorul Docker să fie gata, apoi rulează din nou `npm run dev`. Alternativ, folosește [Metoda C](#metoda-c-postgresql-17-local-windows-port-5432--backend--frontend-local) sau [Metoda D (H2)](#metoda-d-mod-rapid-in-memory-h2-fără-docker-și-fără-postgresql).
+1. **`[Full-Stack] Backend repository not found (missing docker-compose.yml)`**
+   - Ensure you cloned [supply_chain_and_vendor_management_system](https://github.com/SyncopeSDBIS/supply_chain_and_vendor_management_system) as a sibling folder, or set `BACKEND_REPO_DIR` in `.env.local`.
 
-2. **`/actuator/health` returnează `503` cu `rabbit: DOWN`**
-   - Backend-ul rulează cu profilul PostgreSQL, dar RabbitMQ nu este pornit pe portul `5672`. Pornește RabbitMQ (`docker compose up -d rabbitmq` din `../app`) sau folosește profilul `dev` cu `RABBITMQ_ENABLED=false`.
+2. **`[Full-Stack] Docker daemon is not running`**
+   - Start **Docker Desktop** and wait until the engine is ready, then re-run `npm run dev` (or use [Option D — In-Memory H2](#option-d-fast-in-memory-h2-mode-no-docker--no-postgresql)).
 
-3. **Eroare la autentificare (`401` / credențiale invalide pe conturile demo)**
-   - Asigură-te că backend-ul a fost pornit cu `SECURITY_SEED_DEFAULT_USERS=true` (necesar la prima pornire a bazei de date pentru inserarea conturilor `admin`, `achizitor`, `inspector`, `contabil`, `gestionar`).
+3. **`401 Invalid credentials` on demo accounts**
+   - Verify the backend was started with `SECURITY_SEED_DEFAULT_USERS=true` so default accounts are seeded into PostgreSQL/H2.
 
-4. **Portul `8080` sau `5173` este deja ocupat**
-   - Verifică procesele active în PowerShell și oprește-le înainte de repornire:
+4. **Stripe Checkout shows `Stripe Checkout Unavailable`**
+   - Create `.env.local` in the frontend root with `VITE_STRIPE_PUBLISHABLE_KEY=pk_test_...` and restart Vite (`npm run dev:ui`).
+
+5. **Port `8080` or `5173` already in use**
+   - Stop existing backend containers with `npm run stop:fullstack`, or check listening processes on Windows:
      ```powershell
      Get-NetTCPConnection -LocalPort 8080,5173 -State Listen -ErrorAction SilentlyContinue | Select-Object LocalPort, OwningProcess
      ```
-   - Pentru oprirea containerelor Docker: `npm run stop:fullstack` (din `ui`) sau `.\scripts\stop-app.ps1` (din `app`).
-
-5. **Eroare Flyway (`Migration checksum mismatch`) la pornirea Docker**
-   - Curăță volumul vechi al bazei de date și reconstruiește din `../app`:
-     ```powershell
-     .\scripts\stop-app.ps1 -All
-     ```
-     Apoi rulează din nou `npm run dev` din `./ui`.
