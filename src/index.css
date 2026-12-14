@@ -1117,22 +1117,25 @@
 
 @keyframes tridentAdArrowPierce {
   0%,
-  74% {
-    transform: translateY(190px);
+  74.5% {
+    transform: translate3d(0, 56px, 0) scale3d(0.96, 0.88, 1);
     opacity: 0;
     animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
   }
-  76% {
+  79.2% {
+    transform: translate3d(0, -3px, 0) scale3d(1, 1.012, 1);
     opacity: 1;
+    animation-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
   }
-  80%,
-  94% {
-    transform: translateY(0px);
+  81.2%,
+  94.5% {
+    transform: translate3d(0, 0px, 0) scale3d(1, 1, 1);
     opacity: 1;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   }
-  98%,
+  98.5%,
   100% {
-    transform: translateY(-14px);
+    transform: translate3d(0, -6px, 0) scale3d(0.99, 0.99, 1);
     opacity: 0;
   }
 }
@@ -1452,8 +1455,10 @@
 }
 
 .trident-ad-arrow {
-  transform: translateY(190px);
+  transform-origin: 110px 135px;
+  transform: translate3d(0, 56px, 0) scale3d(0.96, 0.88, 1);
   opacity: 0;
+  will-change: transform, opacity;
   animation: tridentAdArrowPierce 14s linear infinite;
 }
 
