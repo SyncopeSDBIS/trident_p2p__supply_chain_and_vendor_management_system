@@ -1,4 +1,4 @@
-@tailwind base;
+﻿@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
@@ -377,12 +377,12 @@
 }
 
 /* =========================================================
-   5-ACT 22s CONTINUOUS SUPPLY CHAIN STORY ANIMATION (/login)
-   Act 1 (0–20%): 2D Person ordering on laptop
-   Act 2 (19–38%): Romania logistics map & animated route
-   Act 3 (37–53%): Top-down aerial highway & truck
-   Act 4 (52–73%): Side-view highway, truck, parcel drop & scan
-   Act 5 (70–100%): Trident kinetic logo hero reveal
+   5-ACT 14s CONTINUOUS SUPPLY CHAIN STORY ANIMATION (/login)
+   Act 1 (0â€“20%): 2D Person ordering on laptop
+   Act 2 (19â€“38%): Romania logistics map & animated route
+   Act 3 (37â€“53%): Top-down aerial highway & truck
+   Act 4 (52â€“73%): Side-view highway, truck, parcel drop & scan
+   Act 5 (70â€“100%): Trident kinetic logo hero reveal
    ========================================================= */
 
 /* Subtle architectural dot texture (clean, no film grain) */
@@ -394,7 +394,7 @@
   -webkit-mask-image: radial-gradient(circle at 50% 50%, black 22%, transparent 74%);
 }
 
-/* --- ACT 1: 2D PERSON ON LAPTOP (0–20%, continuous drift + touching handoff) --- */
+/* --- ACT 1: 2D PERSON ON LAPTOP (0â€“20%, continuous drift + touching handoff) --- */
 @keyframes tridentAct1Loop {
   0% {
     opacity: 0;
@@ -541,7 +541,7 @@
   }
 }
 
-/* --- ACT 2: ROMANIA LOGISTICS MAP (20–39.5%, continuous zoom + touching handoff) --- */
+/* --- ACT 2: ROMANIA LOGISTICS MAP (20â€“39.5%, continuous zoom + touching handoff) --- */
 @keyframes tridentAct2Loop {
   0%,
   20% {
@@ -618,7 +618,7 @@
   }
 }
 
-/* --- ACT 3: TOP-DOWN AERIAL HIGHWAY (39.5–53.5%, smooth drone dive-down camera transition) --- */
+/* --- ACT 3: TOP-DOWN AERIAL HIGHWAY (39.5â€“53.5%, smooth drone dive-down camera transition) --- */
 @keyframes tridentAct3Loop {
   0%,
   39.5% {
@@ -688,7 +688,7 @@
   }
 }
 
-/* --- ACT 4: SIDE-VIEW HIGHWAY, TRUCK, PARCEL DROP (53.5–74.5%, smooth eye-level camera settle) --- */
+/* --- ACT 4: SIDE-VIEW HIGHWAY, TRUCK, PARCEL DROP (53.5â€“74.5%, smooth eye-level camera settle) --- */
 @keyframes tridentAdHighwayLoop {
   0%,
   53.5% {
@@ -1019,7 +1019,7 @@
   }
 }
 
-/* --- ACT 5: TRIDENT KINETIC LOGO HERO REVEAL (71.5–100%, seamless loop reset) --- */
+/* --- ACT 5: TRIDENT KINETIC LOGO HERO REVEAL (71.5â€“100%, seamless loop reset) --- */
 @keyframes tridentAdLogoLoop {
   0%,
   71.5% {
@@ -1198,10 +1198,10 @@
   }
 }
 
-/* --- CLASS BINDINGS (22s MASTER CLOCK) --- */
+/* --- CLASS BINDINGS (14s MASTER CLOCK) --- */
 .trident-act-1 {
   will-change: transform, opacity;
-  animation: tridentAct1Loop 22s linear infinite;
+  animation: tridentAct1Loop 14s linear infinite;
 }
 
 .trident-act1-arm {
@@ -1210,26 +1210,26 @@
 
 .trident-act1-order-card {
   will-change: transform, opacity;
-  animation: tridentAct1OrderCard 22s linear infinite;
+  animation: tridentAct1OrderCard 14s linear infinite;
 }
 
 .trident-act1-cursor {
   will-change: transform, opacity;
-  animation: tridentAct1Cursor 22s linear infinite;
+  animation: tridentAct1Cursor 14s linear infinite;
 }
 
 .trident-act1-cta-btn {
-  animation: tridentAct1CtaPress 22s ease-out infinite;
+  animation: tridentAct1CtaPress 14s ease-out infinite;
 }
 
 .trident-act1-click-ring {
   transform-origin: 552px 266px;
-  animation: tridentAct1ClickRing 22s ease-out infinite;
+  animation: tridentAct1ClickRing 14s ease-out infinite;
 }
 
 .trident-act1-check-badge {
   transform-origin: 608px 174px;
-  animation: tridentAct1CheckBadge 22s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: tridentAct1CheckBadge 14s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
 .trident-act1-steam {
@@ -1239,18 +1239,18 @@
 .trident-act-2 {
   opacity: 0;
   will-change: opacity;
-  animation: tridentAct2Loop 22s linear infinite;
+  animation: tridentAct2Loop 14s linear infinite;
 }
 
 .trident-act2-camera {
   will-change: transform;
-  animation: tridentAct2Camera 22s linear infinite;
+  animation: tridentAct2Camera 14s linear infinite;
 }
 
 .trident-act2-route {
   stroke-dasharray: 480;
   stroke-dashoffset: 480;
-  animation: tridentAct2RouteDraw 22s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: tridentAct2RouteDraw 14s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
 .trident-act2-route-glow {
@@ -1264,53 +1264,53 @@
 .trident-act2-reticle {
   opacity: 0;
   will-change: transform, opacity;
-  animation: tridentAct2Reticle 22s ease-in-out infinite;
+  animation: tridentAct2Reticle 14s ease-in-out infinite;
 }
 
 .trident-act-3 {
   opacity: 0;
   will-change: opacity;
-  animation: tridentAct3Loop 22s linear infinite;
+  animation: tridentAct3Loop 14s linear infinite;
 }
 
 .trident-act3-truck-top {
   will-change: transform;
-  animation: tridentAct3TruckTop 22s linear infinite;
+  animation: tridentAct3TruckTop 14s linear infinite;
 }
 
 .trident-act3-terrain {
   will-change: transform;
-  animation: tridentAct3Terrain 22s linear infinite;
+  animation: tridentAct3Terrain 14s linear infinite;
 }
 
 .trident-act3-overpass {
   will-change: transform;
-  animation: tridentAct3Overpass 22s linear infinite;
+  animation: tridentAct3Overpass 14s linear infinite;
 }
 
 .trident-act3-oncoming-car {
   will-change: transform;
-  animation: tridentAct3Oncoming 22s linear infinite;
+  animation: tridentAct3Oncoming 14s linear infinite;
 }
 
 .trident-ad-aura {
-  animation: tridentAdAuraLoop 22s ease-in-out infinite;
+  animation: tridentAdAuraLoop 14s ease-in-out infinite;
   will-change: transform, opacity;
 }
 
 .trident-ad-highway {
   opacity: 0;
-  animation: tridentAdHighwayLoop 22s linear infinite;
+  animation: tridentAdHighwayLoop 14s linear infinite;
 }
 
 .trident-ad-skyline {
   will-change: transform;
-  animation: tridentAdSkylineDrift 22s linear infinite;
+  animation: tridentAdSkylineDrift 14s linear infinite;
 }
 
 .trident-ad-pylons {
   will-change: transform;
-  animation: tridentAdPylonsDrift 22s linear infinite;
+  animation: tridentAdPylonsDrift 14s linear infinite;
 }
 
 .trident-ad-beacon {
@@ -1351,7 +1351,7 @@
 
 .trident-ad-truck-rig {
   will-change: transform;
-  animation: tridentAdTruckDrive 22s linear infinite;
+  animation: tridentAdTruckDrive 14s linear infinite;
 }
 
 .trident-ad-truck-suspension {
@@ -1375,103 +1375,103 @@
 }
 
 .trident-ad-brake-light {
-  animation: tridentAdBrakeLight 22s ease-in-out infinite;
+  animation: tridentAdBrakeLight 14s ease-in-out infinite;
 }
 
 .trident-ad-trailer-door {
   transform-origin: 48px 234px;
   will-change: transform;
-  animation: tridentAdDoorSwing 22s linear infinite;
+  animation: tridentAdDoorSwing 14s linear infinite;
 }
 
 .trident-ad-parcel-wrap {
   will-change: transform, opacity;
-  animation: tridentAdParcelWrapLoop 22s linear infinite;
+  animation: tridentAdParcelWrapLoop 14s linear infinite;
 }
 
 .trident-ad-falling-parcel {
   transform-origin: 400px 305px;
   opacity: 0;
   will-change: transform, opacity;
-  animation: tridentAdParcelDrop 22s linear infinite;
+  animation: tridentAdParcelDrop 14s linear infinite;
 }
 
 .trident-ad-parcel-shadow {
   transform-origin: 400px 346px;
   opacity: 0;
   will-change: transform, opacity;
-  animation: tridentAdParcelShadow 22s ease-in-out infinite;
+  animation: tridentAdParcelShadow 14s ease-in-out infinite;
 }
 
 .trident-ad-laser-beam {
   opacity: 0;
   will-change: transform, opacity;
-  animation: tridentAdLaserSweep 22s ease-in-out infinite;
+  animation: tridentAdLaserSweep 14s ease-in-out infinite;
 }
 
 .trident-ad-scan-ring {
   transform-origin: 400px 346px;
   opacity: 0;
   will-change: transform, opacity;
-  animation: tridentAdScanRing 22s ease-out infinite;
+  animation: tridentAdScanRing 14s ease-out infinite;
 }
 
 .trident-ad-scan-ring-2 {
   transform-origin: 400px 346px;
   opacity: 0;
   will-change: transform, opacity;
-  animation: tridentAdScanRing2 22s ease-out infinite;
+  animation: tridentAdScanRing2 14s ease-out infinite;
 }
 
 .trident-ad-impact-spark {
   opacity: 0;
   will-change: transform, opacity;
-  animation: tridentAdSparkBurst 22s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  animation: tridentAdSparkBurst 14s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
 .trident-ad-logo-stage {
   opacity: 0;
   will-change: transform, opacity;
-  animation: tridentAdLogoLoop 22s linear infinite;
+  animation: tridentAdLogoLoop 14s linear infinite;
 }
 
 .trident-ad-arm-left {
   transform: translate(6px, 0);
-  animation: tridentAdArmLeft 22s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: tridentAdArmLeft 14s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
 .trident-ad-arm-right {
   transform: translate(-6px, 0);
-  animation: tridentAdArmRight 22s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: tridentAdArmRight 14s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
 .trident-ad-wireframe {
   transform-origin: 110px 135px;
   opacity: 0.92;
-  animation: tridentAdWireframe 22s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: tridentAdWireframe 14s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
 .trident-ad-arrow {
   transform: translateY(190px);
   opacity: 0;
-  animation: tridentAdArrowPierce 22s linear infinite;
+  animation: tridentAdArrowPierce 14s linear infinite;
 }
 
 .trident-ad-ripple {
   transform-origin: 110px 92px;
   opacity: 0;
-  animation: tridentAdRipple 22s ease-out infinite;
+  animation: tridentAdRipple 14s ease-out infinite;
 }
 
 .trident-ad-ripple-2 {
   transform-origin: 110px 92px;
   opacity: 0;
-  animation: tridentAdRipple2 22s ease-out infinite;
+  animation: tridentAdRipple2 14s ease-out infinite;
 }
 
 .trident-ad-brand-text {
   opacity: 0;
-  animation: tridentAdTextReveal 22s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: tridentAdTextReveal 14s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
 .trident-ad-wordmark {
@@ -1486,7 +1486,7 @@
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: tridentAdWordmarkShimmer 22s ease-in-out infinite;
+  animation: tridentAdWordmarkShimmer 14s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

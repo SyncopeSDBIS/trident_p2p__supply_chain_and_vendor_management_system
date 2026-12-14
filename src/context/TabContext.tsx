@@ -14,7 +14,7 @@ export interface TabSyncMessage {
 
 const CHANNEL_NAME = "trident_tab_sync";
 const BRAND_SUFFIX = "TRIDENT";
-const DEFAULT_FAVICON_HREF = "/favicon.svg";
+const DEFAULT_FAVICON_HREF = `${import.meta.env.BASE_URL}favicon.svg`;
 const TRANSIENT_STATE_MS = 5000;
 
 /**
