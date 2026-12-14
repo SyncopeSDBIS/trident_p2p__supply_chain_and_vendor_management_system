@@ -23,7 +23,11 @@ export function SystemHealthBadge() {
   const { isTabVisible } = useTabManager();
   const wasHiddenRef = useRef(false);
 
-  const { data: status, isFetching, refetch } = useQuery({
+  const {
+    data: status,
+    isFetching,
+    refetch,
+  } = useQuery({
     queryKey: ["system-actuator-health"],
     queryFn: fetchBackendHealth,
     refetchInterval: isTabVisible ? 30000 : false,
@@ -69,10 +73,7 @@ export function SystemHealthBadge() {
           : "border-rose-200 dark:border-rose-900/70 bg-rose-50/70 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 hover:bg-rose-100/80"
       )}
     >
-      <span
-        aria-hidden="true"
-        className={cn("h-1.5 w-1.5 rounded-full shrink-0", dotClass)}
-      />
+      <span aria-hidden="true" className={cn("h-1.5 w-1.5 rounded-full shrink-0", dotClass)} />
       <span className="tracking-tight">{label}</span>
     </button>
   );

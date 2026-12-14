@@ -14,7 +14,14 @@ import { Alert } from "@/components/ui/alert";
 import { useUiStore } from "@/store/useUiStore";
 import { formatDate, formatDisplayId } from "@/lib/utils";
 import { ColumnDef } from "@tanstack/react-table";
-import { AlertTriangle, Ban, CheckCircle2, ExternalLink, RotateCcw, ShieldCheck } from "lucide-react";
+import {
+  AlertTriangle,
+  Ban,
+  CheckCircle2,
+  ExternalLink,
+  RotateCcw,
+  ShieldCheck,
+} from "lucide-react";
 
 export function NcrListView() {
   const navigate = useNavigate();
@@ -50,7 +57,11 @@ export function NcrListView() {
     mutationFn: (id: string) => calitateService.inchideNcr(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["ncrs"] });
-      pushToast({ variant: "success", title: "NCR Closed", description: "Non-conformance dossier closed." });
+      pushToast({
+        variant: "success",
+        title: "NCR Closed",
+        description: "Non-conformance dossier closed.",
+      });
     },
   });
 
@@ -61,16 +72,33 @@ export function NcrListView() {
       queryClient.invalidateQueries({ queryKey: ["ncrs"] });
       if (selectedNcr) setSelectedNcr({ ...selectedNcr, cauzaRadacina: cauzaInput });
       setCauzaInput("");
-      pushToast({ variant: "success", title: "Root Cause Recorded", description: "8D D4 analysis saved." });
+      pushToast({
+        variant: "success",
+        title: "Root Cause Recorded",
+        description: "8D D4 analysis saved.",
+      });
     },
     onError: (err: any) => {
-      pushToast({ variant: "error", title: "Update Rejected", description: err?.detail || err?.error || "Unable to record root cause." });
+      pushToast({
+        variant: "error",
+        title: "Update Rejected",
+        description: err?.detail || err?.error || "Unable to record root cause.",
+      });
     },
   });
 
   const capaMutation = useMutation({
-    mutationFn: ({ id, descriere, responsabil, termen }: { id: string; descriere: string; responsabil: string; termen: string }) =>
-      calitateService.initiazaActiuneNcr(id, { descriere, responsabil, termen }),
+    mutationFn: ({
+      id,
+      descriere,
+      responsabil,
+      termen,
+    }: {
+      id: string;
+      descriere: string;
+      responsabil: string;
+      termen: string;
+    }) => calitateService.initiazaActiuneNcr(id, { descriere, responsabil, termen }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["ncrs"] });
       if (selectedNcr) {
@@ -78,10 +106,18 @@ export function NcrListView() {
       }
       setCapaDesc("");
       setCapaOwner("");
-      pushToast({ variant: "success", title: "CAPA Action Assigned", description: "8D D5 corrective action saved." });
+      pushToast({
+        variant: "success",
+        title: "CAPA Action Assigned",
+        description: "8D D5 corrective action saved.",
+      });
     },
     onError: (err: any) => {
-      pushToast({ variant: "error", title: "CAPA Rejected", description: err?.detail || err?.error || "Record root cause first before assigning CAPA." });
+      pushToast({
+        variant: "error",
+        title: "CAPA Rejected",
+        description: err?.detail || err?.error || "Record root cause first before assigning CAPA.",
+      });
     },
   });
 
@@ -90,7 +126,11 @@ export function NcrListView() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["ncrs"] });
       setSelectedNcr(null);
-      pushToast({ variant: "info", title: "NCR Escalated", description: "Escalated to Quality Management." });
+      pushToast({
+        variant: "info",
+        title: "NCR Escalated",
+        description: "Escalated to Quality Management.",
+      });
     },
   });
 
@@ -99,7 +139,11 @@ export function NcrListView() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["ncrs"] });
       setSelectedNcr(null);
-      pushToast({ variant: "success", title: "CAPA Verified (8D D7)", description: "NCR is ready for final closure." });
+      pushToast({
+        variant: "success",
+        title: "CAPA Verified (8D D7)",
+        description: "NCR is ready for final closure.",
+      });
     },
   });
 
@@ -109,7 +153,11 @@ export function NcrListView() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["ncrs"] });
       setSelectedNcr(null);
-      pushToast({ variant: "info", title: "NCR Reopened", description: "Returned to Root Cause Analysis (8D D4)." });
+      pushToast({
+        variant: "info",
+        title: "NCR Reopened",
+        description: "Returned to Root Cause Analysis (8D D4).",
+      });
     },
   });
 
@@ -119,7 +167,11 @@ export function NcrListView() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["ncrs"] });
       setSelectedNcr(null);
-      pushToast({ variant: "info", title: "NCR Cancelled", description: "Marked as cancelled in ISO 9001 audit log." });
+      pushToast({
+        variant: "info",
+        title: "NCR Cancelled",
+        description: "Marked as cancelled in ISO 9001 audit log.",
+      });
     },
   });
 
@@ -200,7 +252,10 @@ export function NcrListView() {
               }}
               className="h-6 px-2 text-[11px] gap-1"
             >
-              <CheckCircle2 className="h-3 w-3 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
+              <CheckCircle2
+                className="h-3 w-3 text-emerald-600 dark:text-emerald-400"
+                strokeWidth={1.5}
+              />
               <span>Close NCR</span>
             </Button>
           )}
@@ -244,247 +299,269 @@ export function NcrListView() {
       <SlideOverDrawer
         open={!!selectedNcr}
         onOpenChange={(open) => !open && setSelectedNcr(null)}
-        title={selectedNcr ? `NCR Inspector • ${formatDisplayId(selectedNcr.idNcr, { prefix: "NCR-" })}` : ""}
+        title={
+          selectedNcr
+            ? `NCR Inspector • ${formatDisplayId(selectedNcr.idNcr, { prefix: "NCR-" })}`
+            : ""
+        }
         description={selectedNcr ? `ID: ${formatDisplayId(selectedNcr.idNcr)}` : ""}
       >
-        {selectedNcr && (() => {
-          const linkedInspection = inspectii.find(
-            (i) => i.idInspectie === selectedNcr.inspectieId || i.lotId === selectedNcr.lotId
-          );
-          return (
-            <div className="space-y-4 text-xs">
-              <div className="flex items-center justify-between px-3 py-2 bg-[#F8FAFC] dark:bg-[#18181B] rounded-[4px] border border-slate-200 dark:border-zinc-800">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
-                  NCR Status
-                </span>
-                <StatusBadge status={selectedNcr.stareNcr} />
-              </div>
+        {selectedNcr &&
+          (() => {
+            const linkedInspection = inspectii.find(
+              (i) => i.idInspectie === selectedNcr.inspectieId || i.lotId === selectedNcr.lotId
+            );
+            return (
+              <div className="space-y-4 text-xs">
+                <div className="flex items-center justify-between px-3 py-2 bg-[#F8FAFC] dark:bg-[#18181B] rounded-[4px] border border-slate-200 dark:border-zinc-800">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                    NCR Status
+                  </span>
+                  <StatusBadge status={selectedNcr.stareNcr} />
+                </div>
 
-              <div className="border border-slate-200 dark:border-zinc-800 rounded-[4px] divide-y divide-slate-200 dark:divide-zinc-800">
-                {linkedInspection && (
-                  <>
-                    <div className="flex justify-between px-3 py-2">
-                      <span className="text-slate-500 dark:text-zinc-400">Material SKU</span>
-                      <span className="font-mono font-semibold text-slate-900 dark:text-zinc-100">
-                        {linkedInspection.codMaterial}
-                      </span>
-                    </div>
-                    <div className="flex justify-between px-3 py-2">
-                      <span className="text-slate-500 dark:text-zinc-400">AQL Plan</span>
-                      <span className="font-mono tabular-nums">
-                        n={linkedInspection.dimensiuneEsantion} (Ac={linkedInspection.numarAcceptare}, Re={linkedInspection.numarRespingere})
-                      </span>
-                    </div>
-                  </>
-                )}
-                <div className="flex justify-between px-3 py-2">
-                  <span className="text-slate-500 dark:text-zinc-400">Lot ID</span>
-                  <span className="font-mono text-[11px]" title={selectedNcr.lotId}>
-                    {formatDisplayId(selectedNcr.lotId)}
-                  </span>
-                </div>
-                <div className="flex justify-between px-3 py-2">
-                  <span className="text-slate-500 dark:text-zinc-400">Inspection ID</span>
-                  <span className="font-mono text-[11px]" title={selectedNcr.inspectieId}>
-                    {formatDisplayId(selectedNcr.inspectieId)}
-                  </span>
-                </div>
-                <div className="flex justify-between px-3 py-2">
-                  <span className="text-slate-500 dark:text-zinc-400">Target Due Date</span>
-                  <span className="tabular-nums font-medium">{formatDate(selectedNcr.termen)}</span>
-                </div>
-                <div className="px-3 py-2 space-y-1">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 block">
-                    Root Cause (8D D4)
-                  </span>
-                  <p className="text-slate-800 dark:text-zinc-200">
-                    {selectedNcr.cauzaRadacina || "Pending investigation"}
-                  </p>
-                </div>
-                <div className="px-3 py-2 space-y-1">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 block">
-                    Corrective Action (CAPA)
-                  </span>
-                  <p className="text-slate-800 dark:text-zinc-200">
-                    {selectedNcr.descriereActiune || "Pending action plan"}
-                  </p>
-                </div>
-              </div>
-
-              {canManageNcr && selectedNcr.stareNcr !== "Inchis" && selectedNcr.stareNcr !== "Anulat" && (
-                <div className="space-y-3 pt-1">
-                  {/* Update 8D D4 Root Cause */}
-                  <div className="p-2.5 rounded-[4px] border border-slate-200 dark:border-zinc-800 bg-[#F8FAFC] dark:bg-[#18181B] space-y-2">
-                    <div className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300">
-                      Update Root Cause (8D D4)
-                    </div>
-                    <div className="flex gap-1.5">
-                      <Input
-                        value={cauzaInput}
-                        onChange={(e) => setCauzaInput(e.target.value)}
-                        placeholder="Enter verified root cause..."
-                        className="h-7 text-xs bg-white dark:bg-[#111113]"
-                      />
-                      <Button
-                        size="sm"
-                        className="h-7 shrink-0"
-                        disabled={rootCauseMutation.isPending || !cauzaInput.trim()}
-                        onClick={() =>
-                          rootCauseMutation.mutate({ id: selectedNcr.idNcr, cauza: cauzaInput.trim() })
-                        }
-                      >
-                        Save
-                      </Button>
-                    </div>
+                <div className="border border-slate-200 dark:border-zinc-800 rounded-[4px] divide-y divide-slate-200 dark:divide-zinc-800">
+                  {linkedInspection && (
+                    <>
+                      <div className="flex justify-between px-3 py-2">
+                        <span className="text-slate-500 dark:text-zinc-400">Material SKU</span>
+                        <span className="font-mono font-semibold text-slate-900 dark:text-zinc-100">
+                          {linkedInspection.codMaterial}
+                        </span>
+                      </div>
+                      <div className="flex justify-between px-3 py-2">
+                        <span className="text-slate-500 dark:text-zinc-400">AQL Plan</span>
+                        <span className="font-mono tabular-nums">
+                          n={linkedInspection.dimensiuneEsantion} (Ac=
+                          {linkedInspection.numarAcceptare}, Re={linkedInspection.numarRespingere})
+                        </span>
+                      </div>
+                    </>
+                  )}
+                  <div className="flex justify-between px-3 py-2">
+                    <span className="text-slate-500 dark:text-zinc-400">Lot ID</span>
+                    <span className="font-mono text-[11px]" title={selectedNcr.lotId}>
+                      {formatDisplayId(selectedNcr.lotId)}
+                    </span>
                   </div>
-
-                  {/* Assign 8D D5 CAPA Corrective Action */}
-                  <div className="p-2.5 rounded-[4px] border border-slate-200 dark:border-zinc-800 bg-[#F8FAFC] dark:bg-[#18181B] space-y-2">
-                    <div className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300">
-                      Assign Corrective Action (CAPA)
-                    </div>
-                    <Input
-                      value={capaDesc}
-                      onChange={(e) => setCapaDesc(e.target.value)}
-                      placeholder="Corrective action plan..."
-                      className="h-7 text-xs bg-white dark:bg-[#111113]"
-                    />
-                    <div className="grid grid-cols-2 gap-1.5">
-                      <Input
-                        value={capaOwner}
-                        onChange={(e) => setCapaOwner(e.target.value)}
-                        placeholder="Owner / Responsabil"
-                        className="h-7 text-xs bg-white dark:bg-[#111113]"
-                      />
-                      <Input
-                        type="date"
-                        value={capaDue}
-                        onChange={(e) => setCapaDue(e.target.value)}
-                        className="h-7 text-xs bg-white dark:bg-[#111113]"
-                      />
-                    </div>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="w-full h-7"
-                      disabled={capaMutation.isPending || !capaDesc.trim() || !capaOwner.trim()}
-                      onClick={() =>
-                        capaMutation.mutate({
-                          id: selectedNcr.idNcr,
-                          descriere: capaDesc.trim(),
-                          responsabil: capaOwner.trim(),
-                          termen: capaDue,
-                        })
-                      }
-                    >
-                      {capaMutation.isPending ? "Saving CAPA..." : "Save CAPA Action"}
-                    </Button>
+                  <div className="flex justify-between px-3 py-2">
+                    <span className="text-slate-500 dark:text-zinc-400">Inspection ID</span>
+                    <span className="font-mono text-[11px]" title={selectedNcr.inspectieId}>
+                      {formatDisplayId(selectedNcr.inspectieId)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between px-3 py-2">
+                    <span className="text-slate-500 dark:text-zinc-400">Target Due Date</span>
+                    <span className="tabular-nums font-medium">
+                      {formatDate(selectedNcr.termen)}
+                    </span>
+                  </div>
+                  <div className="px-3 py-2 space-y-1">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 block">
+                      Root Cause (8D D4)
+                    </span>
+                    <p className="text-slate-800 dark:text-zinc-200">
+                      {selectedNcr.cauzaRadacina || "Pending investigation"}
+                    </p>
+                  </div>
+                  <div className="px-3 py-2 space-y-1">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 block">
+                      Corrective Action (CAPA)
+                    </span>
+                    <p className="text-slate-800 dark:text-zinc-200">
+                      {selectedNcr.descriereActiune || "Pending action plan"}
+                    </p>
                   </div>
                 </div>
-              )}
 
-              <div className="space-y-2">
-                {canManageNcr && selectedNcr.stareNcr !== "Inchis" && selectedNcr.stareNcr !== "Anulat" && (
-                  <>
-                    {selectedNcr.stareNcr === "ActiuneCorectivaInCurs" && (
-                      <Button
-                        size="sm"
-                        className="w-full gap-1.5"
-                        disabled={verifyMutation.isPending}
-                        onClick={() => verifyMutation.mutate(selectedNcr.idNcr)}
-                      >
-                        <ShieldCheck className="h-3.5 w-3.5" strokeWidth={1.5} />
-                        <span>Verify CAPA Effectiveness (8D D7)</span>
-                      </Button>
-                    )}
+                {canManageNcr &&
+                  selectedNcr.stareNcr !== "Inchis" &&
+                  selectedNcr.stareNcr !== "Anulat" && (
+                    <div className="space-y-3 pt-1">
+                      {/* Update 8D D4 Root Cause */}
+                      <div className="p-2.5 rounded-[4px] border border-slate-200 dark:border-zinc-800 bg-[#F8FAFC] dark:bg-[#18181B] space-y-2">
+                        <div className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300">
+                          Update Root Cause (8D D4)
+                        </div>
+                        <div className="flex gap-1.5">
+                          <Input
+                            value={cauzaInput}
+                            onChange={(e) => setCauzaInput(e.target.value)}
+                            placeholder="Enter verified root cause..."
+                            className="h-7 text-xs bg-white dark:bg-[#111113]"
+                          />
+                          <Button
+                            size="sm"
+                            className="h-7 shrink-0"
+                            disabled={rootCauseMutation.isPending || !cauzaInput.trim()}
+                            onClick={() =>
+                              rootCauseMutation.mutate({
+                                id: selectedNcr.idNcr,
+                                cauza: cauzaInput.trim(),
+                              })
+                            }
+                          >
+                            Save
+                          </Button>
+                        </div>
+                      </div>
 
-                    {(selectedNcr.stareNcr === "Escaladat" ||
-                      selectedNcr.stareNcr === "ActiuneCorectivaInCurs" ||
-                      selectedNcr.stareNcr === "Verificat") && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="w-full gap-1.5"
-                        disabled={reopenMutation.isPending}
-                        onClick={() => {
-                          const motiv = window.prompt(
-                            "Re-open 8D Root Cause Analysis? Enter reason:",
-                            "Additional root cause investigation required"
-                          );
-                          if (motiv !== null) {
-                            reopenMutation.mutate({ id: selectedNcr.idNcr, motiv: motiv.trim() || undefined });
-                          }
-                        }}
-                      >
-                        <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
-                        <span>Re-open Root Cause Analysis</span>
-                      </Button>
-                    )}
-
-                    <div className="grid grid-cols-2 gap-2">
-                      {selectedNcr.stareNcr !== "Escaladat" && selectedNcr.stareNcr !== "Verificat" && (
+                      {/* Assign 8D D5 CAPA Corrective Action */}
+                      <div className="p-2.5 rounded-[4px] border border-slate-200 dark:border-zinc-800 bg-[#F8FAFC] dark:bg-[#18181B] space-y-2">
+                        <div className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300">
+                          Assign Corrective Action (CAPA)
+                        </div>
+                        <Input
+                          value={capaDesc}
+                          onChange={(e) => setCapaDesc(e.target.value)}
+                          placeholder="Corrective action plan..."
+                          className="h-7 text-xs bg-white dark:bg-[#111113]"
+                        />
+                        <div className="grid grid-cols-2 gap-1.5">
+                          <Input
+                            value={capaOwner}
+                            onChange={(e) => setCapaOwner(e.target.value)}
+                            placeholder="Owner / Responsabil"
+                            className="h-7 text-xs bg-white dark:bg-[#111113]"
+                          />
+                          <Input
+                            type="date"
+                            value={capaDue}
+                            onChange={(e) => setCapaDue(e.target.value)}
+                            className="h-7 text-xs bg-white dark:bg-[#111113]"
+                          />
+                        </div>
                         <Button
                           size="sm"
                           variant="outline"
-                          className="gap-1 text-amber-700 dark:text-amber-400"
-                          disabled={escalateMutation.isPending}
-                          onClick={() => escalateMutation.mutate(selectedNcr.idNcr)}
-                        >
-                          <AlertTriangle className="h-3.5 w-3.5" strokeWidth={1.5} />
-                          <span>Escalate</span>
-                        </Button>
-                      )}
-                      {selectedNcr.stareNcr === "Verificat" && (
-                        <Button
-                          size="sm"
-                          className="gap-1"
-                          disabled={closeMutation.isPending}
-                          onClick={() => {
-                            closeMutation.mutate(selectedNcr.idNcr);
-                            setSelectedNcr(null);
-                          }}
-                        >
-                          <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.5} />
-                          <span>Close NCR (8D D8)</span>
-                        </Button>
-                      )}
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="gap-1 text-rose-700 dark:text-rose-400"
-                        disabled={cancelNcrMutation.isPending}
-                        onClick={() => {
-                          const motiv = window.prompt(
-                            "Cancel this NCR (duplicate / false positive)? Enter reason:",
-                            "Duplicate / opened in error"
-                          );
-                          if (motiv !== null) {
-                            cancelNcrMutation.mutate({ id: selectedNcr.idNcr, motiv: motiv.trim() || undefined });
+                          className="w-full h-7"
+                          disabled={capaMutation.isPending || !capaDesc.trim() || !capaOwner.trim()}
+                          onClick={() =>
+                            capaMutation.mutate({
+                              id: selectedNcr.idNcr,
+                              descriere: capaDesc.trim(),
+                              responsabil: capaOwner.trim(),
+                              termen: capaDue,
+                            })
                           }
-                        }}
-                      >
-                        <Ban className="h-3.5 w-3.5" strokeWidth={1.5} />
-                        <span>Cancel NCR</span>
-                      </Button>
+                        >
+                          {capaMutation.isPending ? "Saving CAPA..." : "Save CAPA Action"}
+                        </Button>
+                      </div>
                     </div>
-                  </>
-                )}
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="w-full gap-1.5"
-                  onClick={() => {
-                    navigate("/system/documents");
-                    setSelectedNcr(null);
-                  }}
-                >
-                  <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.5} />
-                  <span>Open DMS Evidence Archive</span>
-                </Button>
+                  )}
+
+                <div className="space-y-2">
+                  {canManageNcr &&
+                    selectedNcr.stareNcr !== "Inchis" &&
+                    selectedNcr.stareNcr !== "Anulat" && (
+                      <>
+                        {selectedNcr.stareNcr === "ActiuneCorectivaInCurs" && (
+                          <Button
+                            size="sm"
+                            className="w-full gap-1.5"
+                            disabled={verifyMutation.isPending}
+                            onClick={() => verifyMutation.mutate(selectedNcr.idNcr)}
+                          >
+                            <ShieldCheck className="h-3.5 w-3.5" strokeWidth={1.5} />
+                            <span>Verify CAPA Effectiveness (8D D7)</span>
+                          </Button>
+                        )}
+
+                        {(selectedNcr.stareNcr === "Escaladat" ||
+                          selectedNcr.stareNcr === "ActiuneCorectivaInCurs" ||
+                          selectedNcr.stareNcr === "Verificat") && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="w-full gap-1.5"
+                            disabled={reopenMutation.isPending}
+                            onClick={() => {
+                              const motiv = window.prompt(
+                                "Re-open 8D Root Cause Analysis? Enter reason:",
+                                "Additional root cause investigation required"
+                              );
+                              if (motiv !== null) {
+                                reopenMutation.mutate({
+                                  id: selectedNcr.idNcr,
+                                  motiv: motiv.trim() || undefined,
+                                });
+                              }
+                            }}
+                          >
+                            <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
+                            <span>Re-open Root Cause Analysis</span>
+                          </Button>
+                        )}
+
+                        <div className="grid grid-cols-2 gap-2">
+                          {selectedNcr.stareNcr !== "Escaladat" &&
+                            selectedNcr.stareNcr !== "Verificat" && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="gap-1 text-amber-700 dark:text-amber-400"
+                                disabled={escalateMutation.isPending}
+                                onClick={() => escalateMutation.mutate(selectedNcr.idNcr)}
+                              >
+                                <AlertTriangle className="h-3.5 w-3.5" strokeWidth={1.5} />
+                                <span>Escalate</span>
+                              </Button>
+                            )}
+                          {selectedNcr.stareNcr === "Verificat" && (
+                            <Button
+                              size="sm"
+                              className="gap-1"
+                              disabled={closeMutation.isPending}
+                              onClick={() => {
+                                closeMutation.mutate(selectedNcr.idNcr);
+                                setSelectedNcr(null);
+                              }}
+                            >
+                              <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.5} />
+                              <span>Close NCR (8D D8)</span>
+                            </Button>
+                          )}
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="gap-1 text-rose-700 dark:text-rose-400"
+                            disabled={cancelNcrMutation.isPending}
+                            onClick={() => {
+                              const motiv = window.prompt(
+                                "Cancel this NCR (duplicate / false positive)? Enter reason:",
+                                "Duplicate / opened in error"
+                              );
+                              if (motiv !== null) {
+                                cancelNcrMutation.mutate({
+                                  id: selectedNcr.idNcr,
+                                  motiv: motiv.trim() || undefined,
+                                });
+                              }
+                            }}
+                          >
+                            <Ban className="h-3.5 w-3.5" strokeWidth={1.5} />
+                            <span>Cancel NCR</span>
+                          </Button>
+                        </div>
+                      </>
+                    )}
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="w-full gap-1.5"
+                    onClick={() => {
+                      navigate("/system/documents");
+                      setSelectedNcr(null);
+                    }}
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.5} />
+                    <span>Open DMS Evidence Archive</span>
+                  </Button>
+                </div>
               </div>
-            </div>
-          );
-        })()}
+            );
+          })()}
       </SlideOverDrawer>
     </div>
   );

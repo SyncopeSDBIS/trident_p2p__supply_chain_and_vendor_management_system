@@ -176,8 +176,8 @@ export function DocumentArchiveView() {
               >
                 {ncrs.map((n) => (
                   <option key={n.idNcr} value={n.idNcr}>
-                    {formatDisplayId(n.idNcr, { prefix: "NCR-" })} — {n.cauzaRadacina || "Pending"} (
-                    {getStatusLabel(n.stareNcr)})
+                    {formatDisplayId(n.idNcr, { prefix: "NCR-" })} — {n.cauzaRadacina || "Pending"}{" "}
+                    ({getStatusLabel(n.stareNcr)})
                   </option>
                 ))}
                 {ncrs.length === 0 && <option value="">No NCRs available</option>}
@@ -202,7 +202,8 @@ export function DocumentArchiveView() {
               )}
               {activeNcr && (
                 <span className="truncate" title={activeNcr.idNcr}>
-                  {formatDisplayId(activeNcr.idNcr, { prefix: "NCR-" })} • {getStatusLabel(activeNcr.stareNcr)}
+                  {formatDisplayId(activeNcr.idNcr, { prefix: "NCR-" })} •{" "}
+                  {getStatusLabel(activeNcr.stareNcr)}
                 </span>
               )}
             </div>

@@ -71,10 +71,18 @@ export function NirListView() {
       queryClient.invalidateQueries({ queryKey: ["niruri"] });
       setCreateOpen(false);
       setNewMaterial("");
-      pushToast({ variant: "success", title: "NIR Created", description: "Manual warehouse receipt registered." });
+      pushToast({
+        variant: "success",
+        title: "NIR Created",
+        description: "Manual warehouse receipt registered.",
+      });
     },
     onError: (err: any) => {
-      pushToast({ variant: "error", title: "NIR Creation Failed", description: err?.detail || err?.error || "Verify PO and material SKU." });
+      pushToast({
+        variant: "error",
+        title: "NIR Creation Failed",
+        description: err?.detail || err?.error || "Verify PO and material SKU.",
+      });
     },
   });
 
@@ -83,10 +91,18 @@ export function NirListView() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["niruri"] });
       setSelectedNir(null);
-      pushToast({ variant: "success", title: "NIR Posted", description: "Goods receipt posted to accounting." });
+      pushToast({
+        variant: "success",
+        title: "NIR Posted",
+        description: "Goods receipt posted to accounting.",
+      });
     },
     onError: (err: any) => {
-      pushToast({ variant: "error", title: "Posting Failed", description: err?.detail || err?.error || "NIR must be reconciled first." });
+      pushToast({
+        variant: "error",
+        title: "Posting Failed",
+        description: err?.detail || err?.error || "NIR must be reconciled first.",
+      });
     },
   });
 
@@ -95,10 +111,18 @@ export function NirListView() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["niruri"] });
       setSelectedNir(null);
-      pushToast({ variant: "info", title: "NIR Reversed", description: "Goods receipt marked as Stornat." });
+      pushToast({
+        variant: "info",
+        title: "NIR Reversed",
+        description: "Goods receipt marked as Stornat.",
+      });
     },
     onError: (err: any) => {
-      pushToast({ variant: "error", title: "Reversal Failed", description: err?.detail || err?.error || "Cannot reverse this NIR." });
+      pushToast({
+        variant: "error",
+        title: "Reversal Failed",
+        description: err?.detail || err?.error || "Cannot reverse this NIR.",
+      });
     },
   });
 
@@ -144,7 +168,9 @@ export function NirListView() {
         }
         const first = lines[0];
         const qty = Number(first.cantitateReceptionata);
-        const formattedQty = Number.isFinite(qty) ? qty.toLocaleString("en-US", { maximumFractionDigits: 2 }) : first.cantitateReceptionata;
+        const formattedQty = Number.isFinite(qty)
+          ? qty.toLocaleString("en-US", { maximumFractionDigits: 2 })
+          : first.cantitateReceptionata;
         return (
           <div className="flex items-center gap-1.5 min-w-0 tabular-nums">
             <span className="inline-flex items-center px-1.5 py-0.5 rounded-[3px] bg-slate-100 dark:bg-zinc-800 font-mono text-[11px] font-semibold text-slate-800 dark:text-zinc-200 shrink-0">
@@ -239,7 +265,9 @@ export function NirListView() {
                     <ExternalLink className="h-3 w-3" strokeWidth={1.5} />
                   </button>
                 ) : (
-                  <span className="font-mono text-[11px]">{formatDisplayId(selectedNir.comandaId)}</span>
+                  <span className="font-mono text-[11px]">
+                    {formatDisplayId(selectedNir.comandaId)}
+                  </span>
                 )}
               </div>
               {linkedPoDetail?.furnizorDenumire && (
@@ -419,7 +447,9 @@ export function NirListView() {
           <Button
             size="sm"
             className="w-full mt-2"
-            disabled={createNirMutation.isPending || !newPoId || !newMaterial.trim() || Number(newQty) <= 0}
+            disabled={
+              createNirMutation.isPending || !newPoId || !newMaterial.trim() || Number(newQty) <= 0
+            }
             onClick={() => createNirMutation.mutate()}
           >
             {createNirMutation.isPending ? "Registering..." : "Create Goods Receipt (NIR)"}

@@ -62,12 +62,12 @@ export function WorkflowActionBar({
 
   const canApprove =
     stareComanda === "Solicitat" &&
-    (isAdminRole(currentRole) ||
-      (normalizedRole === "ROLE_PROCUREMENT" && valoareTotala <= 50000));
+    (isAdminRole(currentRole) || (normalizedRole === "ROLE_PROCUREMENT" && valoareTotala <= 50000));
   const canReject = stareComanda === "Solicitat" && canPerformAction(currentRole, "po:reject");
   const canReturnToDraft =
     stareComanda === "Aprobat" && canPerformAction(currentRole, "po:confirm_supplier");
-  const canConfirm = stareComanda === "Aprobat" && canPerformAction(currentRole, "po:confirm_supplier");
+  const canConfirm =
+    stareComanda === "Aprobat" && canPerformAction(currentRole, "po:confirm_supplier");
   const canShip =
     ["Confirmat", "InTranzit", "ReceptionatPartial"].includes(stareComanda) &&
     canPerformAction(currentRole, "po:deliver");
@@ -204,7 +204,9 @@ export function WorkflowActionBar({
   };
 
   const handleClose = async () => {
-    if (!window.confirm("Close this purchase order permanently? This transition is irreversible.")) {
+    if (
+      !window.confirm("Close this purchase order permanently? This transition is irreversible.")
+    ) {
       return;
     }
     setLoading(true);
@@ -407,9 +409,7 @@ export function WorkflowActionBar({
             className="gap-1.5"
           >
             <Archive className="h-3.5 w-3.5" strokeWidth={1.5} />
-            <span>
-              {stareComanda === "ReceptionatPartial" ? "Close Short" : "Close Order"}
-            </span>
+            <span>{stareComanda === "ReceptionatPartial" ? "Close Short" : "Close Order"}</span>
           </Button>
         )}
 

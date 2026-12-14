@@ -68,7 +68,9 @@ export function useBreadcrumbs(): ResolvedBreadcrumbItem[] {
           )
         : [];
 
-      const preservedHref = isLast ? `${match.pathname}${location.search}` : getPreservedHref(match.pathname);
+      const preservedHref = isLast
+        ? `${match.pathname}${location.search}`
+        : getPreservedHref(match.pathname);
 
       return {
         id: match.id,
@@ -102,7 +104,8 @@ export function useBreadcrumbs(): ResolvedBreadcrumbItem[] {
         ? dynamicMeta.dynamicTrail[dynamicMeta.dynamicTrail.length - 1]
         : null;
     const activeItem = items[items.length - 1];
-    const resolvedTitle = lastTrail?.label || (activeItem && !activeItem.isLoading ? activeItem.name : null);
+    const resolvedTitle =
+      lastTrail?.label || (activeItem && !activeItem.isLoading ? activeItem.name : null);
     if (resolvedTitle) {
       setPageTitle(resolvedTitle);
     }

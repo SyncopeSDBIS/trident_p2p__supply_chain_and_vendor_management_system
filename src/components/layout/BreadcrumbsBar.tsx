@@ -14,9 +14,7 @@ import {
 import { useBreadcrumbs } from "@/hooks/useBreadcrumbs";
 import { useBreadcrumbContext } from "@/context/BreadcrumbContext";
 import { useUiStore } from "@/store/useUiStore";
-import {
-  ResolvedBreadcrumbItem,
-} from "@/models/breadcrumb.models";
+import { ResolvedBreadcrumbItem } from "@/models/breadcrumb.models";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -33,10 +31,7 @@ interface BreadcrumbsBarProps {
   className?: string;
 }
 
-export function BreadcrumbsBar({
-  showCommandTrigger = false,
-  className,
-}: BreadcrumbsBarProps) {
+export function BreadcrumbsBar({ showCommandTrigger = false, className }: BreadcrumbsBarProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const breadcrumbs = useBreadcrumbs();
@@ -60,8 +55,7 @@ export function BreadcrumbsBar({
   const currentPathWithSearch = `${location.pathname}${location.search}`;
   const pinned = isPinned(currentPathWithSearch);
 
-  const activeLabel =
-    (hasTrail ? trail[trail.length - 1].label : lastItem?.name) || "ERP";
+  const activeLabel = (hasTrail ? trail[trail.length - 1].label : lastItem?.name) || "ERP";
 
   const handleTogglePin = () => {
     togglePin({
@@ -92,12 +86,7 @@ export function BreadcrumbsBar({
   };
 
   return (
-    <div
-      className={cn(
-        "flex items-center justify-between gap-2 min-w-0 w-full",
-        className
-      )}
-    >
+    <div className={cn("flex items-center justify-between gap-2 min-w-0 w-full", className)}>
       {/* Left: Hierarchical Breadcrumbs + Status Pill + Prev/Next + HATEOAS Trail */}
       <nav
         aria-label="Breadcrumb"
@@ -295,11 +284,7 @@ export function BreadcrumbsBar({
               : "text-slate-400 hover:text-slate-700 dark:text-zinc-500 dark:hover:text-zinc-200 hover:bg-[#F1F5F9] dark:hover:bg-zinc-800"
           )}
         >
-          <Star
-            className="h-3.5 w-3.5"
-            strokeWidth={1.5}
-            fill={pinned ? "currentColor" : "none"}
-          />
+          <Star className="h-3.5 w-3.5" strokeWidth={1.5} fill={pinned ? "currentColor" : "none"} />
         </button>
 
         {pins.length > 0 && (

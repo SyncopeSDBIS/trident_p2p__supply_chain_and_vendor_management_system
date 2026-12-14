@@ -309,7 +309,8 @@ export function AppShell() {
                     >
                       <span className="font-mono font-semibold">{po.numarComanda}</span>
                       <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono">
-                        {po.stareComanda} · {formatCurrency(Number(po.valoareTotalaEstimata) || 0, po.moneda || "RON")}
+                        {po.stareComanda} ·{" "}
+                        {formatCurrency(Number(po.valoareTotalaEstimata) || 0, po.moneda || "RON")}
                       </span>
                     </CommandItem>
                   ))}
@@ -328,7 +329,8 @@ export function AppShell() {
                     >
                       <span className="font-mono font-semibold">{inv.serieSiNumar}</span>
                       <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono">
-                        {inv.stareFactura} · {formatCurrency(Number(inv.valoareTotala) || 0, inv.moneda || "RON")}
+                        {inv.stareFactura} ·{" "}
+                        {formatCurrency(Number(inv.valoareTotala) || 0, inv.moneda || "RON")}
                       </span>
                     </CommandItem>
                   ))}
@@ -371,7 +373,9 @@ export function AppShell() {
                 <CommandItem
                   value="Toggle Table Grid Density Compact Normal"
                   onSelect={() =>
-                    runCommand(() => setTableDensity(tableDensity === "compact" ? "normal" : "compact"))
+                    runCommand(() =>
+                      setTableDensity(tableDensity === "compact" ? "normal" : "compact")
+                    )
                   }
                 >
                   Toggle Grid Density: {tableDensity === "compact" ? "Standard" : "Dense"}

@@ -132,10 +132,7 @@ export function InspectieListView() {
       id: "actions",
       header: () => <div className="text-right">Actions</div>,
       cell: ({ row }) => (
-        <div
-          className="flex items-center justify-end"
-          onClick={(e) => e.stopPropagation()}
-        >
+        <div className="flex items-center justify-end" onClick={(e) => e.stopPropagation()}>
           {canManageInspection && row.original.stareInspectie !== "Finalizata" && (
             <Button
               size="sm"
@@ -200,102 +197,111 @@ export function InspectieListView() {
         open={!!inspectedRow}
         onOpenChange={(open) => !open && setInspectedRow(null)}
         title={inspectedRow ? `AQL Inspection • ${inspectedRow.codMaterial}` : ""}
-        description={
-          inspectedRow ? `Lot ${formatDisplayId(inspectedRow.lotId)}` : ""
-        }
+        description={inspectedRow ? `Lot ${formatDisplayId(inspectedRow.lotId)}` : ""}
       >
-        {inspectedRow && (() => {
-          const linkedNcrs = allNcrs.filter(
-            (n) => n.lotId === inspectedRow.lotId || n.inspectieId === inspectedRow.idInspectie
-          );
-          return (
-            <div className="space-y-4 text-xs">
-              <div className="flex items-center justify-between px-3 py-2 bg-[#F8FAFC] dark:bg-[#18181B] rounded-[4px] border border-slate-200 dark:border-zinc-800">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
-                  Inspection Status
-                </span>
-                <StatusBadge status={inspectedRow.stareInspectie} />
-              </div>
+        {inspectedRow &&
+          (() => {
+            const linkedNcrs = allNcrs.filter(
+              (n) => n.lotId === inspectedRow.lotId || n.inspectieId === inspectedRow.idInspectie
+            );
+            return (
+              <div className="space-y-4 text-xs">
+                <div className="flex items-center justify-between px-3 py-2 bg-[#F8FAFC] dark:bg-[#18181B] rounded-[4px] border border-slate-200 dark:border-zinc-800">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                    Inspection Status
+                  </span>
+                  <StatusBadge status={inspectedRow.stareInspectie} />
+                </div>
 
-              <div className="border border-slate-200 dark:border-zinc-800 rounded-[4px] divide-y divide-slate-200 dark:divide-zinc-800">
-                <div className="flex justify-between px-3 py-2">
-                  <span className="text-slate-500 dark:text-zinc-400">Material SKU</span>
-                  <span className="font-mono font-semibold text-slate-900 dark:text-zinc-100">
-                    {inspectedRow.codMaterial}
-                  </span>
-                </div>
-                <div className="flex justify-between px-3 py-2">
-                  <span className="text-slate-500 dark:text-zinc-400">Lot ID</span>
-                  <span className="font-mono text-slate-700 dark:text-zinc-300" title={inspectedRow.lotId}>
-                    {formatDisplayId(inspectedRow.lotId)}
-                  </span>
-                </div>
-                <div className="flex justify-between px-3 py-2">
-                  <span className="text-slate-500 dark:text-zinc-400">Start Date</span>
-                  <span className="tabular-nums text-slate-700 dark:text-zinc-300">
-                    {formatDate(inspectedRow.dataInceput)}
-                  </span>
-                </div>
-                <div className="flex justify-between px-3 py-2">
-                  <span className="text-slate-500 dark:text-zinc-400">AQL Sample Size (n)</span>
-                  <span className="font-mono font-semibold tabular-nums">{inspectedRow.dimensiuneEsantion}</span>
-                </div>
-                <div className="flex justify-between px-3 py-2">
-                  <span className="text-slate-500 dark:text-zinc-400">Accept / Reject Threshold</span>
-                  <span className="font-mono tabular-nums">
-                    Ac ≤ {inspectedRow.numarAcceptare} / Re ≥ {inspectedRow.numarRespingere}
-                  </span>
-                </div>
-              </div>
-
-              {canViewNcr && linkedNcrs.length > 0 && (
-                <div className="border border-rose-200 dark:border-rose-900/60 rounded-[4px] overflow-hidden">
-                  <div className="px-3 py-1.5 bg-rose-50 dark:bg-rose-950/30 border-b border-rose-200 dark:border-rose-900/60 text-[10.5px] font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-300">
-                    Linked Non-Conformance Reports ({linkedNcrs.length})
+                <div className="border border-slate-200 dark:border-zinc-800 rounded-[4px] divide-y divide-slate-200 dark:divide-zinc-800">
+                  <div className="flex justify-between px-3 py-2">
+                    <span className="text-slate-500 dark:text-zinc-400">Material SKU</span>
+                    <span className="font-mono font-semibold text-slate-900 dark:text-zinc-100">
+                      {inspectedRow.codMaterial}
+                    </span>
                   </div>
-                  <div className="divide-y divide-rose-100 dark:divide-rose-900/40">
-                    {linkedNcrs.map((ncr) => (
-                      <button
-                        key={ncr.idNcr}
-                        type="button"
-                        onClick={() => {
-                          navigate("/quality/ncr");
-                          setInspectedRow(null);
-                        }}
-                        className="w-full text-left px-3 py-2 flex items-center justify-between gap-2 hover:bg-rose-50/70 dark:hover:bg-rose-950/40 cursor-pointer"
-                      >
-                        <div className="min-w-0">
-                          <div className="font-mono font-semibold">
-                            {formatDisplayId(ncr.idNcr, { prefix: "NCR-" })}
-                          </div>
-                          <div className="text-[11px] text-slate-500 dark:text-zinc-400 truncate">
-                            {ncr.cauzaRadacina || "Root cause under investigation"}
-                          </div>
-                        </div>
-                        <ExternalLink className="h-3.5 w-3.5 text-rose-500 shrink-0" strokeWidth={1.5} />
-                      </button>
-                    ))}
+                  <div className="flex justify-between px-3 py-2">
+                    <span className="text-slate-500 dark:text-zinc-400">Lot ID</span>
+                    <span
+                      className="font-mono text-slate-700 dark:text-zinc-300"
+                      title={inspectedRow.lotId}
+                    >
+                      {formatDisplayId(inspectedRow.lotId)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between px-3 py-2">
+                    <span className="text-slate-500 dark:text-zinc-400">Start Date</span>
+                    <span className="tabular-nums text-slate-700 dark:text-zinc-300">
+                      {formatDate(inspectedRow.dataInceput)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between px-3 py-2">
+                    <span className="text-slate-500 dark:text-zinc-400">AQL Sample Size (n)</span>
+                    <span className="font-mono font-semibold tabular-nums">
+                      {inspectedRow.dimensiuneEsantion}
+                    </span>
+                  </div>
+                  <div className="flex justify-between px-3 py-2">
+                    <span className="text-slate-500 dark:text-zinc-400">
+                      Accept / Reject Threshold
+                    </span>
+                    <span className="font-mono tabular-nums">
+                      Ac ≤ {inspectedRow.numarAcceptare} / Re ≥ {inspectedRow.numarRespingere}
+                    </span>
                   </div>
                 </div>
-              )}
 
-              {canManageInspection && inspectedRow.stareInspectie !== "Finalizata" && (
-                <Button
-                  size="sm"
-                  className="w-full gap-1.5"
-                  onClick={() => {
-                    const target = inspectedRow;
-                    setInspectedRow(null);
-                    openVerdictModal(target);
-                  }}
-                >
-                  <ShieldCheck className="h-3.5 w-3.5" strokeWidth={1.5} />
-                  <span>Record AQL Verdict</span>
-                </Button>
-              )}
-            </div>
-          );
-        })()}
+                {canViewNcr && linkedNcrs.length > 0 && (
+                  <div className="border border-rose-200 dark:border-rose-900/60 rounded-[4px] overflow-hidden">
+                    <div className="px-3 py-1.5 bg-rose-50 dark:bg-rose-950/30 border-b border-rose-200 dark:border-rose-900/60 text-[10.5px] font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-300">
+                      Linked Non-Conformance Reports ({linkedNcrs.length})
+                    </div>
+                    <div className="divide-y divide-rose-100 dark:divide-rose-900/40">
+                      {linkedNcrs.map((ncr) => (
+                        <button
+                          key={ncr.idNcr}
+                          type="button"
+                          onClick={() => {
+                            navigate("/quality/ncr");
+                            setInspectedRow(null);
+                          }}
+                          className="w-full text-left px-3 py-2 flex items-center justify-between gap-2 hover:bg-rose-50/70 dark:hover:bg-rose-950/40 cursor-pointer"
+                        >
+                          <div className="min-w-0">
+                            <div className="font-mono font-semibold">
+                              {formatDisplayId(ncr.idNcr, { prefix: "NCR-" })}
+                            </div>
+                            <div className="text-[11px] text-slate-500 dark:text-zinc-400 truncate">
+                              {ncr.cauzaRadacina || "Root cause under investigation"}
+                            </div>
+                          </div>
+                          <ExternalLink
+                            className="h-3.5 w-3.5 text-rose-500 shrink-0"
+                            strokeWidth={1.5}
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {canManageInspection && inspectedRow.stareInspectie !== "Finalizata" && (
+                  <Button
+                    size="sm"
+                    className="w-full gap-1.5"
+                    onClick={() => {
+                      const target = inspectedRow;
+                      setInspectedRow(null);
+                      openVerdictModal(target);
+                    }}
+                  >
+                    <ShieldCheck className="h-3.5 w-3.5" strokeWidth={1.5} />
+                    <span>Record AQL Verdict</span>
+                  </Button>
+                )}
+              </div>
+            );
+          })()}
       </SlideOverDrawer>
 
       <Dialog open={verdictModalOpen} onOpenChange={setVerdictModalOpen}>

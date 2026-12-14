@@ -139,7 +139,9 @@ export function mapComandaToExpediereTimeline(
     activeStep = 2;
     isAllCompleted = false;
     etaLabel = "Supplier Promised Date";
-    etaValue = comanda.dataLivrarePromisa ? formatDate(comanda.dataLivrarePromisa) : "To be confirmed";
+    etaValue = comanda.dataLivrarePromisa
+      ? formatDate(comanda.dataLivrarePromisa)
+      : "To be confirmed";
 
     steps[0] = { id: 1, title: step1Title, time: step1Time, state: "done" };
     steps[1] = { id: 2, title: step2Title, time: "In preparation at supplier", state: "active" };

@@ -12,7 +12,9 @@ export async function runAuthE2ETest(driver: WebDriver, baseUrl: string): Promis
   if (!title) throw new Error("Login page did not render SupplyChain ERP header");
 
   // Fill in credentials
-  const usernameInput = await driver.findElement(By.xpath("//input[@placeholder='e.g. admin or achizitor']"));
+  const usernameInput = await driver.findElement(
+    By.xpath("//input[@placeholder='e.g. admin or achizitor']")
+  );
   await usernameInput.clear();
   await usernameInput.sendKeys("admin");
 

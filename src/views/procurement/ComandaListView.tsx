@@ -33,8 +33,15 @@ export function ComandaListView() {
   const [editDeliveryDate, setEditDeliveryDate] = useState("");
 
   const updateOrderMutation = useMutation({
-    mutationFn: ({ id, depozit, dataLivrareCeruta }: { id: string; depozit: string; dataLivrareCeruta: string }) =>
-      comandaService.updateComanda(id, { depozit, dataLivrareCeruta }),
+    mutationFn: ({
+      id,
+      depozit,
+      dataLivrareCeruta,
+    }: {
+      id: string;
+      depozit: string;
+      dataLivrareCeruta: string;
+    }) => comandaService.updateComanda(id, { depozit, dataLivrareCeruta }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["comenzi"] });
       queryClient.invalidateQueries({ queryKey: ["comanda", selectedOrder?.id] });
@@ -46,10 +53,18 @@ export function ComandaListView() {
           dataLivrareCeruta: editDeliveryDate,
         });
       }
-      pushToast({ variant: "success", title: "Purchase Order Updated", description: "Warehouse and target delivery date saved." });
+      pushToast({
+        variant: "success",
+        title: "Purchase Order Updated",
+        description: "Warehouse and target delivery date saved.",
+      });
     },
     onError: (err: any) => {
-      pushToast({ variant: "error", title: "Update Rejected", description: err?.detail || err?.error || "Unable to modify order." });
+      pushToast({
+        variant: "error",
+        title: "Update Rejected",
+        description: err?.detail || err?.error || "Unable to modify order.",
+      });
     },
   });
 
@@ -137,7 +152,9 @@ export function ComandaListView() {
     {
       accessorKey: "depozit",
       header: "Warehouse",
-      cell: ({ row }) => <span className="truncate max-w-[200px] block">{row.original.depozit}</span>,
+      cell: ({ row }) => (
+        <span className="truncate max-w-[200px] block">{row.original.depozit}</span>
+      ),
     },
     {
       accessorKey: "numarLinii",
@@ -324,7 +341,12 @@ export function ComandaListView() {
                   />
                 </div>
                 <div className="flex items-center justify-end gap-1.5 pt-1">
-                  <Button size="sm" variant="ghost" className="h-7" onClick={() => setEditingOrder(false)}>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="h-7"
+                    onClick={() => setEditingOrder(false)}
+                  >
                     Cancel
                   </Button>
                   <Button
@@ -360,7 +382,8 @@ export function ComandaListView() {
               <div className="flex justify-between px-3 py-2">
                 <span className="text-slate-500 dark:text-zinc-400">Order / Target / Promised</span>
                 <span className="font-medium tabular-nums text-slate-900 dark:text-zinc-100">
-                  {formatDate(selectedOrder.dataComanda)} · {formatDate(selectedOrder.dataLivrareCeruta)}
+                  {formatDate(selectedOrder.dataComanda)} ·{" "}
+                  {formatDate(selectedOrder.dataLivrareCeruta)}
                   {selectedOrder.dataLivrarePromisa
                     ? ` · ${formatDate(selectedOrder.dataLivrarePromisa)}`
                     : ""}
@@ -375,7 +398,10 @@ export function ComandaListView() {
               <div className="flex justify-between px-3 py-2">
                 <span className="text-slate-500 dark:text-zinc-400">Estimated Total</span>
                 <span className="font-semibold text-slate-900 dark:text-zinc-100 tabular-nums">
-                  {formatCurrency(selectedOrder.valoareTotalaEstimata, selectedOrder.moneda || "RON")}
+                  {formatCurrency(
+                    selectedOrder.valoareTotalaEstimata,
+                    selectedOrder.moneda || "RON"
+                  )}
                 </span>
               </div>
             </div>
@@ -411,14 +437,19 @@ export function ComandaListView() {
                           {formatCurrency(l.pretUnitar, l.moneda || "RON")}
                         </td>
                         <td className="px-2.5 py-1.5 text-right font-semibold">
-                          {formatCurrency(Number(l.cantitate) * Number(l.pretUnitar), l.moneda || "RON")}
+                          {formatCurrency(
+                            Number(l.cantitate) * Number(l.pretUnitar),
+                            l.moneda || "RON"
+                          )}
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               ) : (
-                <div className="px-3 py-2 text-slate-400 dark:text-zinc-500">No line items recorded.</div>
+                <div className="px-3 py-2 text-slate-400 dark:text-zinc-500">
+                  No line items recorded.
+                </div>
               )}
             </div>
 
@@ -430,7 +461,10 @@ export function ComandaListView() {
                 </div>
                 <div className="divide-y divide-slate-200 dark:divide-zinc-800">
                   {selectedOrderDetail.loturi.map((lot) => (
-                    <div key={lot.idLot} className="px-3 py-2 flex items-center justify-between gap-2">
+                    <div
+                      key={lot.idLot}
+                      className="px-3 py-2 flex items-center justify-between gap-2"
+                    >
                       <div className="min-w-0">
                         <div className="font-mono font-semibold text-slate-900 dark:text-zinc-100">
                           {lot.codLot} · {lot.codMaterial}

@@ -112,7 +112,11 @@ export function ComandaCreateView() {
   };
 
   // Keyboard navigation across line-item grid cells (Enter moves forward or appends row)
-  const handleCellKeyDown = (e: React.KeyboardEvent<HTMLInputElement>, isLastCol: boolean, isLastRow: boolean) => {
+  const handleCellKeyDown = (
+    e: React.KeyboardEvent<HTMLInputElement>,
+    isLastCol: boolean,
+    isLastRow: boolean
+  ) => {
     if (e.key === "Enter") {
       e.preventDefault();
       if (isLastCol && isLastRow) {
@@ -122,7 +126,9 @@ export function ComandaCreateView() {
       const form = e.currentTarget.form;
       if (!form) return;
       const inputs = Array.from(
-        form.querySelectorAll<HTMLElement>("input:not([readonly]):not([disabled]), select:not([disabled])")
+        form.querySelectorAll<HTMLElement>(
+          "input:not([readonly]):not([disabled]), select:not([disabled])"
+        )
       );
       const currentIdx = inputs.indexOf(e.currentTarget);
       if (currentIdx >= 0 && currentIdx < inputs.length - 1) {
@@ -152,9 +158,7 @@ export function ComandaCreateView() {
 
       {errorProblem && (
         <Alert variant="destructive" title={errorProblem.title || "Order Creation Error"}>
-          {errorProblem.detail ||
-            errorProblem.error ||
-            "Verify order header and line-item values."}
+          {errorProblem.detail || errorProblem.error || "Verify order header and line-item values."}
           {errorProblem.fieldErrors && (
             <ul className="list-disc list-inside mt-1.5 text-xs space-y-0.5">
               {Object.entries(errorProblem.fieldErrors).map(([field, msg]) => (
@@ -388,7 +392,12 @@ export function ComandaCreateView() {
         </div>
 
         <div className="flex justify-end gap-2">
-          <Button type="button" variant="outline" size="sm" onClick={() => navigate("/procurement/orders")}>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => navigate("/procurement/orders")}
+          >
             Cancel
           </Button>
           <Button

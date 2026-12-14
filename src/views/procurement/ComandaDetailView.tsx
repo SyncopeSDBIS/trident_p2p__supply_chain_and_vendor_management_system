@@ -10,14 +10,7 @@ import { WorkflowActionBar } from "@/components/domain/WorkflowActionBar";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { formatCurrency, formatDate, formatDisplayId } from "@/lib/utils";
-import {
-  Layers,
-  Truck,
-  Package,
-  PackagePlus,
-  RefreshCw,
-  ArrowLeft,
-} from "lucide-react";
+import { Layers, Truck, Package, PackagePlus, RefreshCw, ArrowLeft } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TridentEmptyState } from "@/components/ui/TridentEmptyState";
 import { furnizorService } from "@/services/furnizorService";
@@ -143,12 +136,21 @@ export function ComandaDetailView() {
       siblings: orderSiblings,
       copyValue: comanda?.numarComanda || id,
     },
-    [comanda?.numarComanda, comanda?.stareComanda, statusMeta, isLoading, estimatedTotal, orderCurrency, orderBadgeVariant, orderSiblings, id]
+    [
+      comanda?.numarComanda,
+      comanda?.stareComanda,
+      statusMeta,
+      isLoading,
+      estimatedTotal,
+      orderCurrency,
+      orderBadgeVariant,
+      orderSiblings,
+      id,
+    ]
   );
 
   const furnizor = furnizori.find((f) => f.id === comanda?.furnizorId);
-  const supplierName =
-    comanda?.furnizorDenumire || furnizor?.denumire || "Approved Vendor (AVL)";
+  const supplierName = comanda?.furnizorDenumire || furnizor?.denumire || "Approved Vendor (AVL)";
   const supplierCity = comanda?.furnizorLocalitate || furnizor?.localitate || undefined;
 
   if (isLoading) {
@@ -162,7 +164,12 @@ export function ComandaDetailView() {
   }
 
   if (error || !comanda) {
-    const errObj = error as { status?: number; response?: { status?: number }; detail?: string; message?: string };
+    const errObj = error as {
+      status?: number;
+      response?: { status?: number };
+      detail?: string;
+      message?: string;
+    };
     const status = errObj?.status || errObj?.response?.status;
     if (status === 403) {
       return <Navigate to={getDefaultRouteForRole(currentRole)} replace />;
@@ -172,9 +179,7 @@ export function ComandaDetailView() {
     return (
       <div className="max-w-md mx-auto p-4 space-y-3 bg-white dark:bg-[#111113] border border-slate-200 dark:border-zinc-800 rounded-[4px] mt-6">
         <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-zinc-100">
-          <span>
-            {is404 ? "Purchase Order Not Found (404)" : "Error Loading Order"}
-          </span>
+          <span>{is404 ? "Purchase Order Not Found (404)" : "Error Loading Order"}</span>
         </div>
         <p className="text-xs text-slate-500 dark:text-zinc-400">
           {is404
@@ -223,20 +228,12 @@ export function ComandaDetailView() {
 
         <div className="flex items-center gap-1.5">
           {canViewInvoices && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => navigate("/finance/invoices")}
-            >
+            <Button variant="outline" size="sm" onClick={() => navigate("/finance/invoices")}>
               Linked Invoices
             </Button>
           )}
           {canViewNir && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => navigate("/finance/nir")}
-            >
+            <Button variant="outline" size="sm" onClick={() => navigate("/finance/nir")}>
               Goods Receipts (NIR)
             </Button>
           )}
@@ -254,7 +251,8 @@ export function ComandaDetailView() {
               <StatusBadge status={comanda.stareComanda} />
             </div>
             <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
-              Vendor: <span className="font-medium text-slate-800 dark:text-zinc-200">{supplierName}</span>
+              Vendor:{" "}
+              <span className="font-medium text-slate-800 dark:text-zinc-200">{supplierName}</span>
               {supplierCity ? ` (${supplierCity})` : ""} • ID:{" "}
               <span className="font-mono text-[11px]" title={comanda.id}>
                 {formatDisplayId(comanda.id)}

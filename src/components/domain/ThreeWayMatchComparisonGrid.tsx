@@ -218,14 +218,16 @@ export function ThreeWayMatchComparisonGrid({
                 {formatCurrency(invAmount, effectiveInvCurrency)}
               </span>
             </div>
-            {invGrossTotal !== undefined && invGrossTotal > 0 && Math.abs(invGrossTotal - invAmount) > 0.01 && (
-              <div className="flex justify-between text-[11px] text-slate-500 dark:text-zinc-400">
-                <span>Invoice Gross (incl. VAT)</span>
-                <span className="tabular-nums">
-                  {formatCurrency(invGrossTotal, effectiveInvCurrency)}
-                </span>
-              </div>
-            )}
+            {invGrossTotal !== undefined &&
+              invGrossTotal > 0 &&
+              Math.abs(invGrossTotal - invAmount) > 0.01 && (
+                <div className="flex justify-between text-[11px] text-slate-500 dark:text-zinc-400">
+                  <span>Invoice Gross (incl. VAT)</span>
+                  <span className="tabular-nums">
+                    {formatCurrency(invGrossTotal, effectiveInvCurrency)}
+                  </span>
+                </div>
+              )}
           </div>
           <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 mb-1">
             Invoice Lines
@@ -286,7 +288,9 @@ export function ThreeWayMatchComparisonGrid({
                     <td className="px-3 py-1.5 text-right">{d.poQty}</td>
                     <td className="px-3 py-1.5 text-right">{d.nirQty}</td>
                     <td className="px-3 py-1.5 text-right font-semibold">{d.invQty}</td>
-                    <td className="px-3 py-1.5 text-right">{formatCurrency(d.poPrice, poCurrency)}</td>
+                    <td className="px-3 py-1.5 text-right">
+                      {formatCurrency(d.poPrice, poCurrency)}
+                    </td>
                     <td className="px-3 py-1.5 text-right font-semibold">
                       {formatCurrency(d.invPrice, effectiveInvCurrency)}
                     </td>
@@ -319,11 +323,20 @@ export function ThreeWayMatchComparisonGrid({
           {isLoading ? (
             <Layers className="h-4 w-4 text-slate-500 shrink-0 animate-pulse" strokeWidth={1.5} />
           ) : isPendingNirOnly ? (
-            <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" strokeWidth={1.5} />
+            <AlertTriangle
+              className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0"
+              strokeWidth={1.5}
+            />
           ) : isMatchValid ? (
-            <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" strokeWidth={1.5} />
+            <CheckCircle2
+              className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0"
+              strokeWidth={1.5}
+            />
           ) : (
-            <AlertTriangle className="h-4 w-4 text-rose-600 dark:text-rose-400 shrink-0" strokeWidth={1.5} />
+            <AlertTriangle
+              className="h-4 w-4 text-rose-600 dark:text-rose-400 shrink-0"
+              strokeWidth={1.5}
+            />
           )}
           <div>
             <span className="font-semibold">

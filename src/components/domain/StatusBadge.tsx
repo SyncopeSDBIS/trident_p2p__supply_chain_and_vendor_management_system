@@ -1,9 +1,6 @@
 import React from "react";
 import { Badge } from "@/components/ui/badge";
-import {
-  InfoBadgePopover,
-  EnterpriseBadgeVariant,
-} from "@/components/ui/info-badge-popover";
+import { InfoBadgePopover, EnterpriseBadgeVariant } from "@/components/ui/info-badge-popover";
 import { useMetadataDictionary } from "@/hooks/useMetadataDictionary";
 
 const FALLBACK_STATUS_LABELS: Record<string, string> = {
@@ -165,11 +162,7 @@ export interface StatusBadgeProps {
   className?: string;
 }
 
-export function StatusBadge({
-  status,
-  hideInfo = false,
-  className,
-}: StatusBadgeProps) {
+export function StatusBadge({ status, hideInfo = false, className }: StatusBadgeProps) {
   const { getStatusMeta } = useMetadataDictionary();
 
   if (!status) {
@@ -179,8 +172,7 @@ export function StatusBadge({
   const meta = getStatusMeta(status);
   const label = meta?.label ?? getStatusLabel(status);
   const variant: EnterpriseBadgeVariant =
-    (meta?.severity as EnterpriseBadgeVariant | undefined) ??
-    resolveFallbackVariant(status);
+    (meta?.severity as EnterpriseBadgeVariant | undefined) ?? resolveFallbackVariant(status);
 
   return (
     <InfoBadgePopover

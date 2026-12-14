@@ -107,9 +107,9 @@ function hasActiveFilter(val: unknown): boolean {
   const f = val as DynamicColumnFilterValue;
   return Boolean(
     (f.text && f.text.trim()) ||
-      (f.selected && f.selected.length > 0) ||
-      (f.min && f.min.trim()) ||
-      (f.max && f.max.trim())
+    (f.selected && f.selected.length > 0) ||
+    (f.min && f.min.trim()) ||
+    (f.max && f.max.trim())
   );
 }
 
@@ -118,9 +118,7 @@ function formatActiveFilterSummary(val: unknown): string {
   const f = val as DynamicColumnFilterValue;
   const parts: string[] = [];
   if (f.selected && f.selected.length > 0) {
-    parts.push(
-      f.selected.length <= 2 ? f.selected.join(", ") : `${f.selected.length} selected`
-    );
+    parts.push(f.selected.length <= 2 ? f.selected.join(", ") : `${f.selected.length} selected`);
   }
   if (f.text && f.text.trim()) parts.push(`"${f.text.trim()}"`);
   if ((f.min && f.min.trim()) || (f.max && f.max.trim())) {
@@ -459,7 +457,8 @@ export function DataTable<TData, TValue>({
     const map: Record<string, string> = {};
     for (const col of columns) {
       const colId =
-        col.id ?? ("accessorKey" in col && typeof col.accessorKey === "string" ? col.accessorKey : undefined);
+        col.id ??
+        ("accessorKey" in col && typeof col.accessorKey === "string" ? col.accessorKey : undefined);
       if (colId) {
         map[colId] = typeof col.header === "string" ? col.header : colId;
       }
@@ -805,10 +804,7 @@ export function DataTable<TData, TValue>({
                                 title={`Sort by ${headerLabel}`}
                               >
                                 <span>
-                                  {flexRender(
-                                    header.column.columnDef.header,
-                                    header.getContext()
-                                  )}
+                                  {flexRender(header.column.columnDef.header, header.getContext())}
                                 </span>
                                 {sortDir === "asc" ? (
                                   <ArrowUp className="h-3 w-3 shrink-0" strokeWidth={2} />
@@ -823,18 +819,12 @@ export function DataTable<TData, TValue>({
                               </button>
                             ) : (
                               <span>
-                                {flexRender(
-                                  header.column.columnDef.header,
-                                  header.getContext()
-                                )}
+                                {flexRender(header.column.columnDef.header, header.getContext())}
                               </span>
                             )}
 
                             {canFilter && (
-                              <ColumnHeaderFilterMenu
-                                column={header.column}
-                                label={headerLabel}
-                              />
+                              <ColumnHeaderFilterMenu column={header.column} label={headerLabel} />
                             )}
                           </div>
                         ) : (
@@ -872,8 +862,7 @@ export function DataTable<TData, TValue>({
                   >
                     {row.getVisibleCells().map((cell, idx) => {
                       const isFirst = stickyFirstAndLast && idx === 0;
-                      const isLast =
-                        stickyFirstAndLast && idx === row.getVisibleCells().length - 1;
+                      const isLast = stickyFirstAndLast && idx === row.getVisibleCells().length - 1;
                       return (
                         <TableCell
                           key={cell.id}
@@ -933,7 +922,8 @@ export function DataTable<TData, TValue>({
       {/* Compact Pagination Footer */}
       <div className="flex items-center justify-between px-1 text-[11px] text-slate-500 dark:text-zinc-400 tabular-nums">
         <div className="font-mono">
-          Showing {table.getRowModel().rows.length} of {table.getFilteredRowModel().rows.length} records
+          Showing {table.getRowModel().rows.length} of {table.getFilteredRowModel().rows.length}{" "}
+          records
         </div>
         <div className="flex items-center gap-1.5">
           <Button

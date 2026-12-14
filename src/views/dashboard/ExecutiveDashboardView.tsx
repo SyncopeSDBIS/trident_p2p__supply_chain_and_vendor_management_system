@@ -276,9 +276,7 @@ function TimeSeriesChart({
   );
 }
 
-function resolveActivityTarget(
-  ev: ActivityEventItem
-): { label: string; href: string } | null {
+function resolveActivityTarget(ev: ActivityEventItem): { label: string; href: string } | null {
   const summary = ev.summary || "";
   const action = (ev.action || "").toUpperCase();
   const uuidMatch = summary.match(
@@ -286,7 +284,11 @@ function resolveActivityTarget(
   );
   const uuid = uuidMatch?.[0];
 
-  if (/Ordin:|STRIPE|PLATA/i.test(summary) || action.includes("PLATA") || action.includes("STRIPE")) {
+  if (
+    /Ordin:|STRIPE|PLATA/i.test(summary) ||
+    action.includes("PLATA") ||
+    action.includes("STRIPE")
+  ) {
     return {
       label: "Open Payment Order",
       href: uuid ? `/finance/payment-orders?orderId=${uuid}` : "/finance/payment-orders",
@@ -340,13 +342,7 @@ export function ExecutiveDashboardView() {
   const { isTabVisible } = useTabManager();
   const { pins } = useBreadcrumbContext();
 
-  const {
-    data,
-    isLoading,
-    isFetching,
-    error,
-    refetch,
-  } = useQuery({
+  const { data, isLoading, isFetching, error, refetch } = useQuery({
     queryKey: ["dashboard-summary", range, currency],
     queryFn: () => dashboardService.getSummary(range, currency),
     refetchInterval: isTabVisible ? 60000 : false,
@@ -365,7 +361,10 @@ export function ExecutiveDashboardView() {
   const fxRateSummary = useMemo(() => {
     if (!data?.fxRates) return null;
     const parts = Object.entries(data.fxRates)
-      .filter(([code]) => code !== reportingCurrency && (code === "EUR" || code === "USD" || code === "RON"))
+      .filter(
+        ([code]) =>
+          code !== reportingCurrency && (code === "EUR" || code === "USD" || code === "RON")
+      )
       .slice(0, 2)
       .map(([code, rate]) => `1 ${code} = ${Number(rate).toFixed(2)} ${reportingCurrency}`);
     return parts.length > 0 ? parts.join(" · ") : null;
@@ -738,7 +737,10 @@ export function ExecutiveDashboardView() {
           <div className="bg-white dark:bg-[#111113] border border-slate-200 dark:border-zinc-800 rounded-[4px] shadow-sm overflow-hidden flex flex-col">
             <div className="px-4 py-2.5 border-b border-slate-200 dark:border-zinc-800 bg-[#F8FAFC] dark:bg-[#18181B] flex items-center justify-between">
               <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-700 dark:text-zinc-200 flex items-center gap-1.5">
-                <Activity className="h-3.5 w-3.5 text-[#002B5B] dark:text-[#38BDF8]" strokeWidth={1.5} />
+                <Activity
+                  className="h-3.5 w-3.5 text-[#002B5B] dark:text-[#38BDF8]"
+                  strokeWidth={1.5}
+                />
                 <span>Recent System Activity</span>
               </h2>
             </div>
@@ -793,7 +795,10 @@ export function ExecutiveDashboardView() {
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-700 dark:text-zinc-200 flex items-center gap-1.5">
-                    <Server className="h-3.5 w-3.5 text-[#002B5B] dark:text-[#38BDF8]" strokeWidth={1.5} />
+                    <Server
+                      className="h-3.5 w-3.5 text-[#002B5B] dark:text-[#38BDF8]"
+                      strokeWidth={1.5}
+                    />
                     <span>System Health (Admin)</span>
                   </h2>
                   <span
@@ -876,86 +881,87 @@ export function ExecutiveDashboardView() {
             </div>
           )}
         </div>
-      {/* Audit Activity Detail Inspector Drawer */}
-      <SlideOverDrawer
-        open={!!selectedActivity}
-        onOpenChange={(open) => !open && setSelectedActivity(null)}
-        title={selectedActivity ? selectedActivity.action : "Activity Details"}
-        description={
-          selectedActivity
-            ? `Audit Event ${formatDisplayId(selectedActivity.id)} · ${formatRelativeTime(selectedActivity.timestamp)}`
-            : ""
-        }
-      >
-        {selectedActivity && (() => {
-          const target = resolveActivityTarget(selectedActivity);
-          return (
-            <div className="space-y-4 text-xs">
-              <div className="border border-slate-200 dark:border-zinc-800 rounded-[4px] divide-y divide-slate-200 dark:divide-zinc-800">
-                <div className="flex items-center justify-between px-3 py-2 gap-3">
-                  <span className="text-slate-500 dark:text-zinc-400">Action</span>
-                  <span className="font-mono font-semibold text-[#002B5B] dark:text-[#38BDF8]">
-                    {selectedActivity.action}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between px-3 py-2 gap-3">
-                  <span className="text-slate-500 dark:text-zinc-400">Timestamp</span>
-                  <span className="font-mono tabular-nums text-slate-900 dark:text-zinc-100">
-                    {new Date(selectedActivity.timestamp).toLocaleString("ro-RO")}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between px-3 py-2 gap-3">
-                  <span className="text-slate-500 dark:text-zinc-400">Event ID</span>
-                  <span
-                    className="font-mono text-[11px] text-slate-700 dark:text-zinc-300"
-                    title={selectedActivity.id}
-                  >
-                    {formatDisplayId(selectedActivity.id)}
-                  </span>
-                </div>
-              </div>
+        {/* Audit Activity Detail Inspector Drawer */}
+        <SlideOverDrawer
+          open={!!selectedActivity}
+          onOpenChange={(open) => !open && setSelectedActivity(null)}
+          title={selectedActivity ? selectedActivity.action : "Activity Details"}
+          description={
+            selectedActivity
+              ? `Audit Event ${formatDisplayId(selectedActivity.id)} · ${formatRelativeTime(selectedActivity.timestamp)}`
+              : ""
+          }
+        >
+          {selectedActivity &&
+            (() => {
+              const target = resolveActivityTarget(selectedActivity);
+              return (
+                <div className="space-y-4 text-xs">
+                  <div className="border border-slate-200 dark:border-zinc-800 rounded-[4px] divide-y divide-slate-200 dark:divide-zinc-800">
+                    <div className="flex items-center justify-between px-3 py-2 gap-3">
+                      <span className="text-slate-500 dark:text-zinc-400">Action</span>
+                      <span className="font-mono font-semibold text-[#002B5B] dark:text-[#38BDF8]">
+                        {selectedActivity.action}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between px-3 py-2 gap-3">
+                      <span className="text-slate-500 dark:text-zinc-400">Timestamp</span>
+                      <span className="font-mono tabular-nums text-slate-900 dark:text-zinc-100">
+                        {new Date(selectedActivity.timestamp).toLocaleString("ro-RO")}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between px-3 py-2 gap-3">
+                      <span className="text-slate-500 dark:text-zinc-400">Event ID</span>
+                      <span
+                        className="font-mono text-[11px] text-slate-700 dark:text-zinc-300"
+                        title={selectedActivity.id}
+                      >
+                        {formatDisplayId(selectedActivity.id)}
+                      </span>
+                    </div>
+                  </div>
 
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
-                    Full Audit Payload
-                  </span>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="h-6 px-2 text-[11px] gap-1"
-                    onClick={() => {
-                      navigator.clipboard?.writeText(selectedActivity.summary || "");
-                      setCopiedRaw(true);
-                      window.setTimeout(() => setCopiedRaw(false), 1800);
-                    }}
-                  >
-                    <Copy className="h-3 w-3" strokeWidth={1.5} />
-                    <span>{copiedRaw ? "Copied" : "Copy"}</span>
-                  </Button>
-                </div>
-                <div className="p-3 rounded-[4px] bg-[#F8FAFC] dark:bg-[#18181B] border border-slate-200 dark:border-zinc-800 font-mono text-[11.5px] text-slate-800 dark:text-zinc-200 break-all leading-relaxed">
-                  {selectedActivity.summary}
-                </div>
-              </div>
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                        Full Audit Payload
+                      </span>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="h-6 px-2 text-[11px] gap-1"
+                        onClick={() => {
+                          navigator.clipboard?.writeText(selectedActivity.summary || "");
+                          setCopiedRaw(true);
+                          window.setTimeout(() => setCopiedRaw(false), 1800);
+                        }}
+                      >
+                        <Copy className="h-3 w-3" strokeWidth={1.5} />
+                        <span>{copiedRaw ? "Copied" : "Copy"}</span>
+                      </Button>
+                    </div>
+                    <div className="p-3 rounded-[4px] bg-[#F8FAFC] dark:bg-[#18181B] border border-slate-200 dark:border-zinc-800 font-mono text-[11.5px] text-slate-800 dark:text-zinc-200 break-all leading-relaxed">
+                      {selectedActivity.summary}
+                    </div>
+                  </div>
 
-              {target && (
-                <Button
-                  size="sm"
-                  className="w-full gap-1.5"
-                  onClick={() => {
-                    navigate(target.href);
-                    setSelectedActivity(null);
-                  }}
-                >
-                  <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.5} />
-                  <span>{target.label}</span>
-                </Button>
-              )}
-            </div>
-          );
-        })()}
-      </SlideOverDrawer>
+                  {target && (
+                    <Button
+                      size="sm"
+                      className="w-full gap-1.5"
+                      onClick={() => {
+                        navigate(target.href);
+                        setSelectedActivity(null);
+                      }}
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.5} />
+                      <span>{target.label}</span>
+                    </Button>
+                  )}
+                </div>
+              );
+            })()}
+        </SlideOverDrawer>
       </div>
     </ErrorBoundary>
   );
@@ -1026,9 +1032,7 @@ function KpiCard({
         )}
       </div>
 
-      <div className="mt-1 text-[11px] text-slate-500 dark:text-zinc-400 truncate">
-        {subtext}
-      </div>
+      <div className="mt-1 text-[11px] text-slate-500 dark:text-zinc-400 truncate">{subtext}</div>
     </button>
   );
 }

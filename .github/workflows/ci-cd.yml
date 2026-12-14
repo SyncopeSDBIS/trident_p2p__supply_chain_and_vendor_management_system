@@ -21,7 +21,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
-  pull-requests: write # Necesar pentru comentariile automate de Code Coverage în PR-uri
+  pull-requests: write # Required for automated Code Coverage comments on PRs
 
 env:
   NODE_VERSION: '22'

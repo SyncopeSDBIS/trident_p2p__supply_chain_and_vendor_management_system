@@ -1,11 +1,4 @@
-import React, {
-  createContext,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, { createContext, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { queryClient } from "@/lib/queryClient";
 import { useUiStore } from "@/store/useUiStore";
 
@@ -166,7 +159,10 @@ function renderCanvasFavicon(
     ctx.fillStyle = "#ef4444";
     ctx.fill();
     ctx.fillStyle = "#ffffff";
-    ctx.font = label.length > 1 ? "bold 14px Inter, system-ui, sans-serif" : "bold 17px Inter, system-ui, sans-serif";
+    ctx.font =
+      label.length > 1
+        ? "bold 14px Inter, system-ui, sans-serif"
+        : "bold 17px Inter, system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(label, 47, 17);
@@ -363,13 +359,7 @@ export function TabProvider({ children }: { children: React.ReactNode }) {
       setOverrideTitle,
       broadcastEvent: broadcastTabSyncEvent,
     }),
-    [
-      isTabVisible,
-      hasUnsavedChanges,
-      faviconState,
-      setFaviconState,
-      badgeCount,
-    ]
+    [isTabVisible, hasUnsavedChanges, faviconState, setFaviconState, badgeCount]
   );
 
   return <TabContext.Provider value={value}>{children}</TabContext.Provider>;

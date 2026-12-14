@@ -9,10 +9,7 @@ export async function createDriver(): Promise<WebDriver> {
   options.addArguments("--disable-dev-shm-usage");
   options.addArguments("--window-size=1920,1080");
 
-  const driver = await new Builder()
-    .forBrowser("chrome")
-    .setChromeOptions(options)
-    .build();
+  const driver = await new Builder().forBrowser("chrome").setChromeOptions(options).build();
 
   await driver.manage().setTimeouts({ implicit: 5000, pageLoad: 10000 });
   return driver;

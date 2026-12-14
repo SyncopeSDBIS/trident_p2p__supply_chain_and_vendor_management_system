@@ -232,7 +232,11 @@ export function TopMegaMenu() {
         key: "finance",
         label: "Finance",
         subtitle: "Accounts payable, 3-way match & treasury",
-        pathPrefixes: ["/finance/invoices", "/finance/reconciliation-3way", "/finance/payment-orders"],
+        pathPrefixes: [
+          "/finance/invoices",
+          "/finance/reconciliation-3way",
+          "/finance/payment-orders",
+        ],
         badgeCount: scadenteCount,
         items: [
           {
@@ -341,9 +345,7 @@ export function TopMegaMenu() {
 
   const displayedDomains = useMemo(() => {
     const base =
-      openDomain && openDomain !== "all"
-        ? domains.filter((d) => d.key === openDomain)
-        : domains;
+      openDomain && openDomain !== "all" ? domains.filter((d) => d.key === openDomain) : domains;
 
     const q = moduleFilter.trim().toLowerCase();
     if (!q) return base;
@@ -421,7 +423,10 @@ export function TopMegaMenu() {
             </button>
 
             {/* Enterprise Domain Navigation Tabs */}
-            <nav aria-label="ERP Domains" className="hidden lg:flex items-center h-full gap-0.5 ml-1">
+            <nav
+              aria-label="ERP Domains"
+              className="hidden lg:flex items-center h-full gap-0.5 ml-1"
+            >
               {domains.map((domain) => {
                 const isOpen = openDomain === domain.key;
                 const isCurrent = activeRouteDomain === domain.key;
@@ -533,7 +538,10 @@ export function TopMegaMenu() {
                     type="button"
                     className="inline-flex items-center gap-1.5 h-7 px-2 text-[11px] font-medium rounded-[4px] border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#111113] text-slate-800 dark:text-zinc-200 hover:bg-[#F1F5F9] dark:hover:bg-[#18181B] cursor-pointer"
                   >
-                    <Shield className="h-3 w-3 text-[#002B5B] dark:text-sky-400" strokeWidth={1.5} />
+                    <Shield
+                      className="h-3 w-3 text-[#002B5B] dark:text-sky-400"
+                      strokeWidth={1.5}
+                    />
                     <span className="hidden sm:inline font-mono max-w-[100px] truncate">
                       {getRoleCode(currentRole)}
                     </span>
@@ -641,9 +649,7 @@ export function TopMegaMenu() {
               <div
                 className={cn(
                   "p-4 lg:col-span-9 grid gap-5",
-                  openDomain === "all"
-                    ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
-                    : "grid-cols-1"
+                  openDomain === "all" ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" : "grid-cols-1"
                 )}
               >
                 {displayedDomains.length === 0 ? (
@@ -752,7 +758,10 @@ export function TopMegaMenu() {
                           className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-[4px] border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#111113] hover:border-[#002B5B]/40 dark:hover:border-[#38BDF8]/40 text-xs font-medium text-slate-800 dark:text-zinc-200 transition-colors cursor-pointer"
                         >
                           <span className="inline-flex items-center gap-1.5">
-                            <Plus className="h-3.5 w-3.5 text-[#002B5B] dark:text-[#38BDF8]" strokeWidth={1.75} />
+                            <Plus
+                              className="h-3.5 w-3.5 text-[#002B5B] dark:text-[#38BDF8]"
+                              strokeWidth={1.75}
+                            />
                             <span>New Purchase Order</span>
                           </span>
                           <ArrowUpRight className="h-3 w-3 text-slate-400" strokeWidth={1.5} />
@@ -765,7 +774,10 @@ export function TopMegaMenu() {
                           className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-[4px] border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#111113] hover:border-[#002B5B]/40 dark:hover:border-[#38BDF8]/40 text-xs font-medium text-slate-800 dark:text-zinc-200 transition-colors cursor-pointer"
                         >
                           <span className="inline-flex items-center gap-1.5">
-                            <Scale className="h-3.5 w-3.5 text-[#002B5B] dark:text-[#38BDF8]" strokeWidth={1.75} />
+                            <Scale
+                              className="h-3.5 w-3.5 text-[#002B5B] dark:text-[#38BDF8]"
+                              strokeWidth={1.75}
+                            />
                             <span>Run 3-Way Match</span>
                           </span>
                           <ArrowUpRight className="h-3 w-3 text-slate-400" strokeWidth={1.5} />
@@ -778,7 +790,10 @@ export function TopMegaMenu() {
                           className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-[4px] border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#111113] hover:border-[#002B5B]/40 dark:hover:border-[#38BDF8]/40 text-xs font-medium text-slate-800 dark:text-zinc-200 transition-colors cursor-pointer"
                         >
                           <span className="inline-flex items-center gap-1.5">
-                            <CreditCard className="h-3.5 w-3.5 text-[#002B5B] dark:text-[#38BDF8]" strokeWidth={1.75} />
+                            <CreditCard
+                              className="h-3.5 w-3.5 text-[#002B5B] dark:text-[#38BDF8]"
+                              strokeWidth={1.75}
+                            />
                             <span>Treasury &amp; Stripe</span>
                           </span>
                           <ArrowUpRight className="h-3 w-3 text-slate-400" strokeWidth={1.5} />
@@ -809,7 +824,10 @@ export function TopMegaMenu() {
                             className="w-full flex items-center justify-between gap-2 px-2 py-1 rounded-[3px] hover:bg-slate-200/60 dark:hover:bg-zinc-800/70 text-[11.5px] text-slate-700 dark:text-zinc-300 transition-colors cursor-pointer"
                           >
                             <span className="truncate font-medium">{pin.label}</span>
-                            <ArrowUpRight className="h-3 w-3 text-slate-400 shrink-0" strokeWidth={1.5} />
+                            <ArrowUpRight
+                              className="h-3 w-3 text-slate-400 shrink-0"
+                              strokeWidth={1.5}
+                            />
                           </button>
                         ))}
                       </div>

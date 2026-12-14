@@ -119,8 +119,7 @@ export function ThreeWayMatchWizardView() {
     currentFactura?.moneda ||
     "RON";
 
-  const invCurrency =
-    facturaDetalii?.linii[0]?.moneda || currentFactura?.moneda || poCurrency;
+  const invCurrency = facturaDetalii?.linii[0]?.moneda || currentFactura?.moneda || poCurrency;
 
   const poLines =
     comandaDetalii?.linii.map((l) => ({
@@ -189,7 +188,8 @@ export function ThreeWayMatchWizardView() {
             3-Way Matching Reconciliation Wizard
           </h1>
           <p className="text-xs text-slate-500 dark:text-zinc-400">
-            Automated variance verification across Purchase Order (PO), Goods Receipt (NIR), and Invoice
+            Automated variance verification across Purchase Order (PO), Goods Receipt (NIR), and
+            Invoice
           </p>
         </div>
       </div>
@@ -285,9 +285,7 @@ export function ThreeWayMatchWizardView() {
               className="gap-1.5"
             >
               <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.5} />
-              <span>
-                {reconcileMutation.isPending ? "Reconciling..." : "Execute 3-Way Match"}
-              </span>
+              <span>{reconcileMutation.isPending ? "Reconciling..." : "Execute 3-Way Match"}</span>
             </Button>
           )}
 
@@ -300,9 +298,7 @@ export function ThreeWayMatchWizardView() {
             >
               <CreditCard className="h-3.5 w-3.5" strokeWidth={1.5} />
               <span>
-                {authorizePaymentMutation.isPending
-                  ? "Authorizing..."
-                  : "Authorize Payment Order"}
+                {authorizePaymentMutation.isPending ? "Authorizing..." : "Authorize Payment Order"}
               </span>
             </Button>
           )}

@@ -74,9 +74,7 @@ function checkDockerDaemon() {
   const res = spawnSync("docker", ["info"], { stdio: "ignore" });
   if (res.status !== 0) {
     console.error("\n[Full-Stack] Docker daemon is not running.");
-    console.error(
-      "[Full-Stack] Start Docker Desktop (or the Docker service) and try again.\n"
-    );
+    console.error("[Full-Stack] Start Docker Desktop (or the Docker service) and try again.\n");
     process.exit(1);
   }
 }
@@ -141,14 +139,16 @@ async function waitForBackendReady(healthUrl, backendDir, timeoutMs = 240_000) {
         : "";
       console.log(`[Full-Stack] Still initializing... (${elapsedSec}s elapsed${healthDetail})`);
 
-      const ps = spawnSync("docker", ["compose", "ps", "--format", "{{.Service}}:{{.State}} ({{.Health}})"], {
-        cwd: backendDir,
-        encoding: "utf8",
-      });
+      const ps = spawnSync(
+        "docker",
+        ["compose", "ps", "--format", "{{.Service}}:{{.State}} ({{.Health}})"],
+        {
+          cwd: backendDir,
+          encoding: "utf8",
+        }
+      );
       if (ps.status === 0 && ps.stdout.includes("app:exited")) {
-        console.error(
-          "[Full-Stack] Backend container (app) exited unexpectedly. Recent logs:"
-        );
+        console.error("[Full-Stack] Backend container (app) exited unexpectedly. Recent logs:");
         spawnSync("docker", ["compose", "logs", "--tail", "40", "app"], {
           cwd: backendDir,
           stdio: "inherit",
@@ -156,9 +156,7 @@ async function waitForBackendReady(healthUrl, backendDir, timeoutMs = 240_000) {
         process.exit(1);
       }
       if (ps.status === 0 && ps.stdout.includes("app:running (unhealthy)")) {
-        console.error(
-          "[Full-Stack] Backend container (app) is UNHEALTHY. Recent logs:"
-        );
+        console.error("[Full-Stack] Backend container (app) is UNHEALTHY. Recent logs:");
         spawnSync("docker", ["compose", "logs", "--tail", "40", "app"], {
           cwd: backendDir,
           stdio: "inherit",

@@ -357,7 +357,9 @@ export function FacturaListView() {
                         title={selectedInvoice.comandaId}
                       >
                         <span>
-                          {linkedPo ? linkedPo.numarComanda : formatDisplayId(selectedInvoice.comandaId)}
+                          {linkedPo
+                            ? linkedPo.numarComanda
+                            : formatDisplayId(selectedInvoice.comandaId)}
                         </span>
                         <ExternalLink className="h-3 w-3" strokeWidth={1.5} />
                       </button>
@@ -368,7 +370,8 @@ export function FacturaListView() {
               <div className="flex justify-between px-3 py-2">
                 <span className="text-slate-500 dark:text-zinc-400">Issue / Due Date</span>
                 <span className="font-medium tabular-nums">
-                  {formatDate(selectedInvoice.dataEmitere)} → {formatDate(selectedInvoice.dataScadenta)}
+                  {formatDate(selectedInvoice.dataEmitere)} →{" "}
+                  {formatDate(selectedInvoice.dataScadenta)}
                 </span>
               </div>
               {selectedInvoiceDetail && (
@@ -376,13 +379,19 @@ export function FacturaListView() {
                   <div className="flex justify-between px-3 py-2">
                     <span className="text-slate-500 dark:text-zinc-400">Net (ex-VAT)</span>
                     <span className="font-medium tabular-nums">
-                      {formatCurrency(selectedInvoiceDetail.valoareFaraTva, selectedInvoice.moneda || "RON")}
+                      {formatCurrency(
+                        selectedInvoiceDetail.valoareFaraTva,
+                        selectedInvoice.moneda || "RON"
+                      )}
                     </span>
                   </div>
                   <div className="flex justify-between px-3 py-2">
                     <span className="text-slate-500 dark:text-zinc-400">VAT Amount</span>
                     <span className="font-medium tabular-nums">
-                      {formatCurrency(selectedInvoiceDetail.valoareTva, selectedInvoice.moneda || "RON")}
+                      {formatCurrency(
+                        selectedInvoiceDetail.valoareTva,
+                        selectedInvoice.moneda || "RON"
+                      )}
                     </span>
                   </div>
                 </>
@@ -430,7 +439,10 @@ export function FacturaListView() {
                           {l.cantitate} {l.unitateMasura}
                         </td>
                         <td className="px-2.5 py-1.5 text-right font-semibold">
-                          {formatCurrency(l.pretUnitar, l.moneda || selectedInvoice.moneda || "RON")}
+                          {formatCurrency(
+                            l.pretUnitar,
+                            l.moneda || selectedInvoice.moneda || "RON"
+                          )}
                         </td>
                         <td className="px-2.5 py-1.5 text-right text-slate-500 dark:text-zinc-400">
                           {Math.round(Number(l.cotaTva || 0) * 100)}%
@@ -440,7 +452,9 @@ export function FacturaListView() {
                   </tbody>
                 </table>
               ) : (
-                <div className="px-3 py-2 text-slate-400 dark:text-zinc-500">No invoice lines recorded.</div>
+                <div className="px-3 py-2 text-slate-400 dark:text-zinc-500">
+                  No invoice lines recorded.
+                </div>
               )}
             </div>
 
@@ -640,7 +654,11 @@ export function FacturaListView() {
                 <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-400 mb-1">
                   UoM
                 </label>
-                <Input {...register("unitate")} className="font-mono" error={errors.unitate?.message} />
+                <Input
+                  {...register("unitate")}
+                  className="font-mono"
+                  error={errors.unitate?.message}
+                />
               </div>
               <div className="col-span-5">
                 <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-400 mb-1">

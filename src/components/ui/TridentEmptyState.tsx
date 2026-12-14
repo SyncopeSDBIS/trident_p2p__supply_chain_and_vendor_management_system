@@ -6,11 +6,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export type EmptyStateVariant =
-  | "empty-list"
-  | "empty-search"
-  | "empty-documents"
-  | "empty-workflow"
-  | "error";
+  "empty-list" | "empty-search" | "empty-documents" | "empty-workflow" | "error";
 
 export interface EmptyStateAction {
   label: string;

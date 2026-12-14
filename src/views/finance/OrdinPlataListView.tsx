@@ -29,7 +29,17 @@ import { useUiStore } from "@/store/useUiStore";
 import { useSetBreadcrumbMeta } from "@/context/BreadcrumbContext";
 import { formatCurrency, formatDate, formatDisplayId } from "@/lib/utils";
 import { ColumnDef } from "@tanstack/react-table";
-import { CheckCircle2, Copy, CreditCard, ExternalLink, Plus, RefreshCw, Send, ShieldCheck, X } from "lucide-react";
+import {
+  CheckCircle2,
+  Copy,
+  CreditCard,
+  ExternalLink,
+  Plus,
+  RefreshCw,
+  Send,
+  ShieldCheck,
+  X,
+} from "lucide-react";
 import { ProblemDetail } from "@/models/problem-detail.models";
 
 export function OrdinPlataListView() {
@@ -92,10 +102,21 @@ export function OrdinPlataListView() {
       setCreatePoOpen(false);
       setNewFacturaId("");
       setNewAmount("");
-      pushToast({ variant: "success", title: "Payment Order Created", description: "New payment order issued in Creat status." });
+      pushToast({
+        variant: "success",
+        title: "Payment Order Created",
+        description: "New payment order issued in Creat status.",
+      });
     },
     onError: (err: any) => {
-      pushToast({ variant: "error", title: "Creation Rejected", description: err?.detail || err?.error || "Invoice must be reconciled/approved before creating a payment order." });
+      pushToast({
+        variant: "error",
+        title: "Creation Rejected",
+        description:
+          err?.detail ||
+          err?.error ||
+          "Invoice must be reconciled/approved before creating a payment order.",
+      });
     },
   });
 
@@ -104,10 +125,19 @@ export function OrdinPlataListView() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["ordinePlata"] });
       setInspectedOrdin(null);
-      pushToast({ variant: "success", title: "Payment Order Approved", description: "Ready for Stripe or IBAN disbursement." });
+      pushToast({
+        variant: "success",
+        title: "Payment Order Approved",
+        description: "Ready for Stripe or IBAN disbursement.",
+      });
     },
     onError: (err: any) => {
-      pushToast({ variant: "error", title: "Approval Rejected", description: err?.detail || err?.error || "Four-Eyes Principle or state constraint violated." });
+      pushToast({
+        variant: "error",
+        title: "Approval Rejected",
+        description:
+          err?.detail || err?.error || "Four-Eyes Principle or state constraint violated.",
+      });
     },
   });
 
@@ -288,8 +318,7 @@ export function OrdinPlataListView() {
     }
   };
 
-  const isTestModeActive =
-    pkInfo.mode === "test" && stripeConfig?.secretKeyMode === "test";
+  const isTestModeActive = pkInfo.mode === "test" && stripeConfig?.secretKeyMode === "test";
 
   useSetBreadcrumbMeta(
     {
@@ -355,9 +384,7 @@ export function OrdinPlataListView() {
           className="font-mono text-[11.5px] text-slate-600 dark:text-zinc-400"
           title={row.original.referintaBancara || undefined}
         >
-          {row.original.referintaBancara
-            ? formatDisplayId(row.original.referintaBancara)
-            : "—"}
+          {row.original.referintaBancara ? formatDisplayId(row.original.referintaBancara) : "—"}
         </span>
       ),
     },
@@ -442,7 +469,8 @@ export function OrdinPlataListView() {
             Payment Orders &amp; Treasury
           </h1>
           <p className="text-xs text-slate-500 dark:text-zinc-400">
-            Approved payment orders generated from 3-way match reconciliation, Stripe checkout, and bank settlement
+            Approved payment orders generated from 3-way match reconciliation, Stripe checkout, and
+            bank settlement
           </p>
         </div>
         <Button size="sm" onClick={() => setCreatePoOpen(true)} className="gap-1.5 shrink-0">
@@ -473,19 +501,37 @@ export function OrdinPlataListView() {
           <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono text-slate-600 dark:text-zinc-400">
             <span>
               Publishable:{" "}
-              <strong className={pkInfo.isConfigured ? "text-emerald-700 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}>
+              <strong
+                className={
+                  pkInfo.isConfigured
+                    ? "text-emerald-700 dark:text-emerald-400"
+                    : "text-rose-600 dark:text-rose-400"
+                }
+              >
                 {pkInfo.mode}
               </strong>
             </span>
             <span>
               Secret:{" "}
-              <strong className={stripeConfig?.secretKeyConfigured ? "text-emerald-700 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}>
+              <strong
+                className={
+                  stripeConfig?.secretKeyConfigured
+                    ? "text-emerald-700 dark:text-emerald-400"
+                    : "text-rose-600 dark:text-rose-400"
+                }
+              >
                 {stripeConfig?.secretKeyMode ?? "checking..."}
               </strong>
             </span>
             <span>
               Webhook:{" "}
-              <strong className={stripeConfig?.webhookSecretConfigured ? "text-emerald-700 dark:text-emerald-400" : "text-amber-700 dark:text-amber-400"}>
+              <strong
+                className={
+                  stripeConfig?.webhookSecretConfigured
+                    ? "text-emerald-700 dark:text-emerald-400"
+                    : "text-amber-700 dark:text-amber-400"
+                }
+              >
                 {stripeConfig?.webhookSecretConfigured ? "configured" : "local fallback"}
               </strong>
             </span>
@@ -594,163 +640,175 @@ export function OrdinPlataListView() {
         }
         description={inspectedOrdin ? `UUID: ${inspectedOrdin.id}` : ""}
       >
-        {inspectedOrdin && (() => {
-          const st = String(inspectedOrdin.stareOrdin);
-          const isPending = st === "TransmisLaBanca" || st === "Transmis";
-          const hasPi =
-            !!inspectedOrdin.referintaBancara &&
-            inspectedOrdin.referintaBancara.startsWith("pi_") &&
-            !inspectedOrdin.referintaBancara.startsWith("pi_sandbox_");
-          const canPay =
-            st === "Aprobat" ||
-            st === "Creat" ||
-            st === "Generat" ||
-            st === "RespinsDeBanca" ||
-            (isPending && hasPi);
+        {inspectedOrdin &&
+          (() => {
+            const st = String(inspectedOrdin.stareOrdin);
+            const isPending = st === "TransmisLaBanca" || st === "Transmis";
+            const hasPi =
+              !!inspectedOrdin.referintaBancara &&
+              inspectedOrdin.referintaBancara.startsWith("pi_") &&
+              !inspectedOrdin.referintaBancara.startsWith("pi_sandbox_");
+            const canPay =
+              st === "Aprobat" ||
+              st === "Creat" ||
+              st === "Generat" ||
+              st === "RespinsDeBanca" ||
+              (isPending && hasPi);
 
-          const linkedInvoice = facturi.find((f) => f.id === inspectedOrdin.facturaId);
-          const nativeCurrency = (inspectedOrdin.moneda || "RON").toUpperCase();
-          const ronEquivalent =
-            nativeCurrency !== "RON" && fxRates
-              ? convertToBaseCurrency(inspectedOrdin.suma, nativeCurrency, fxRates)
-              : null;
+            const linkedInvoice = facturi.find((f) => f.id === inspectedOrdin.facturaId);
+            const nativeCurrency = (inspectedOrdin.moneda || "RON").toUpperCase();
+            const ronEquivalent =
+              nativeCurrency !== "RON" && fxRates
+                ? convertToBaseCurrency(inspectedOrdin.suma, nativeCurrency, fxRates)
+                : null;
 
-          return (
-            <div className="space-y-4 text-xs">
-              <div className="flex items-center justify-between px-3 py-2 bg-[#F8FAFC] dark:bg-[#18181B] rounded-[4px] border border-slate-200 dark:border-zinc-800">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
-                  Settlement Status
-                </span>
-                <StatusBadge status={inspectedOrdin.stareOrdin} />
-              </div>
-
-              <div className="border border-slate-200 dark:border-zinc-800 rounded-[4px] divide-y divide-slate-200 dark:divide-zinc-800">
-                <div className="flex justify-between px-3 py-2">
-                  <span className="text-slate-500 dark:text-zinc-400">Disbursement Amount</span>
-                  <span className="font-semibold tabular-nums text-slate-900 dark:text-zinc-100">
-                    {formatCurrency(inspectedOrdin.suma, nativeCurrency)}
+            return (
+              <div className="space-y-4 text-xs">
+                <div className="flex items-center justify-between px-3 py-2 bg-[#F8FAFC] dark:bg-[#18181B] rounded-[4px] border border-slate-200 dark:border-zinc-800">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                    Settlement Status
                   </span>
+                  <StatusBadge status={inspectedOrdin.stareOrdin} />
                 </div>
-                {ronEquivalent !== null && (
+
+                <div className="border border-slate-200 dark:border-zinc-800 rounded-[4px] divide-y divide-slate-200 dark:divide-zinc-800">
                   <div className="flex justify-between px-3 py-2">
-                    <span className="text-slate-500 dark:text-zinc-400">FX Equivalent (RON)</span>
-                    <span className="font-mono tabular-nums text-slate-700 dark:text-zinc-300">
-                      ≈ {formatCurrency(ronEquivalent, "RON")}
+                    <span className="text-slate-500 dark:text-zinc-400">Disbursement Amount</span>
+                    <span className="font-semibold tabular-nums text-slate-900 dark:text-zinc-100">
+                      {formatCurrency(inspectedOrdin.suma, nativeCurrency)}
                     </span>
                   </div>
-                )}
-                {inspectedOrdin.facturaId && (
-                  <div className="flex justify-between px-3 py-2">
-                    <span className="text-slate-500 dark:text-zinc-400">Linked Invoice</span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        navigate(`/finance/reconciliation-3way?facturaId=${inspectedOrdin.facturaId}`);
-                        setInspectedOrdin(null);
-                      }}
-                      className="inline-flex items-center gap-1 font-mono text-[11.5px] font-semibold text-[#002B5B] dark:text-[#38BDF8] hover:underline cursor-pointer"
-                    >
-                      <span>
-                        {linkedInvoice
-                          ? linkedInvoice.serieSiNumar
-                          : formatDisplayId(inspectedOrdin.facturaId)}
+                  {ronEquivalent !== null && (
+                    <div className="flex justify-between px-3 py-2">
+                      <span className="text-slate-500 dark:text-zinc-400">FX Equivalent (RON)</span>
+                      <span className="font-mono tabular-nums text-slate-700 dark:text-zinc-300">
+                        ≈ {formatCurrency(ronEquivalent, "RON")}
                       </span>
-                      <ExternalLink className="h-3 w-3" strokeWidth={1.5} />
-                    </button>
-                  </div>
-                )}
-                {linkedInvoice && (
+                    </div>
+                  )}
+                  {inspectedOrdin.facturaId && (
+                    <div className="flex justify-between px-3 py-2">
+                      <span className="text-slate-500 dark:text-zinc-400">Linked Invoice</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigate(
+                            `/finance/reconciliation-3way?facturaId=${inspectedOrdin.facturaId}`
+                          );
+                          setInspectedOrdin(null);
+                        }}
+                        className="inline-flex items-center gap-1 font-mono text-[11.5px] font-semibold text-[#002B5B] dark:text-[#38BDF8] hover:underline cursor-pointer"
+                      >
+                        <span>
+                          {linkedInvoice
+                            ? linkedInvoice.serieSiNumar
+                            : formatDisplayId(inspectedOrdin.facturaId)}
+                        </span>
+                        <ExternalLink className="h-3 w-3" strokeWidth={1.5} />
+                      </button>
+                    </div>
+                  )}
+                  {linkedInvoice && (
+                    <div className="flex justify-between px-3 py-2">
+                      <span className="text-slate-500 dark:text-zinc-400">
+                        Invoice Due / Status
+                      </span>
+                      <span className="flex items-center gap-1.5 tabular-nums">
+                        <span>{formatDate(linkedInvoice.dataScadenta)}</span>
+                        <StatusBadge status={linkedInvoice.stareFactura} />
+                      </span>
+                    </div>
+                  )}
                   <div className="flex justify-between px-3 py-2">
-                    <span className="text-slate-500 dark:text-zinc-400">Invoice Due / Status</span>
-                    <span className="flex items-center gap-1.5 tabular-nums">
-                      <span>{formatDate(linkedInvoice.dataScadenta)}</span>
-                      <StatusBadge status={linkedInvoice.stareFactura} />
+                    <span className="text-slate-500 dark:text-zinc-400">Approval Timestamp</span>
+                    <span className="tabular-nums text-slate-700 dark:text-zinc-300">
+                      {inspectedOrdin.dataAprobare ? formatDate(inspectedOrdin.dataAprobare) : "—"}
                     </span>
                   </div>
-                )}
-                <div className="flex justify-between px-3 py-2">
-                  <span className="text-slate-500 dark:text-zinc-400">Approval Timestamp</span>
-                  <span className="tabular-nums text-slate-700 dark:text-zinc-300">
-                    {inspectedOrdin.dataAprobare ? formatDate(inspectedOrdin.dataAprobare) : "—"}
-                  </span>
+                  <div className="flex justify-between gap-3 px-3 py-2">
+                    <span className="text-slate-500 dark:text-zinc-400 shrink-0">
+                      Stripe / Bank Ref
+                    </span>
+                    <span className="font-mono text-[11px] text-slate-700 dark:text-zinc-300 break-all text-right">
+                      {inspectedOrdin.referintaBancara || "—"}
+                    </span>
+                  </div>
                 </div>
-                <div className="flex justify-between gap-3 px-3 py-2">
-                  <span className="text-slate-500 dark:text-zinc-400 shrink-0">Stripe / Bank Ref</span>
-                  <span className="font-mono text-[11px] text-slate-700 dark:text-zinc-300 break-all text-right">
-                    {inspectedOrdin.referintaBancara || "—"}
-                  </span>
-                </div>
-              </div>
 
-              <div className="space-y-2">
-                {(st === "Creat" || st === "InAprobare") && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="w-full gap-1.5"
-                    disabled={approveOrdinMutation.isPending}
-                    onClick={() => approveOrdinMutation.mutate(inspectedOrdin.id)}
-                  >
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
-                    <span>Approve Payment Order (Four-Eyes)</span>
-                  </Button>
-                )}
-                {(st === "Creat" ||
-                  st === "InAprobare" ||
-                  st === "Aprobat" ||
-                  st === "RespinsDeBanca") && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="w-full gap-1.5 text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30"
-                    disabled={cancelOrdinMutation.isPending}
-                    onClick={() => {
-                      const motiv = window.prompt(
-                        "Cancel this payment order? Enter reason:",
-                        "Cancelled by treasury before settlement"
-                      );
-                      if (motiv !== null) {
-                        cancelOrdinMutation.mutate({
-                          id: inspectedOrdin.id,
-                          motiv: motiv.trim() || undefined,
-                        });
-                      }
-                    }}
-                  >
-                    <X className="h-3.5 w-3.5" strokeWidth={1.5} />
-                    <span>Cancel Payment Order</span>
-                  </Button>
-                )}
-                {canPay && (
-                  <Button
-                    size="sm"
-                    className="w-full gap-1.5"
-                    onClick={() => {
-                      const target = inspectedOrdin;
-                      setInspectedOrdin(null);
-                      handleOpenStripeCheckout(target);
-                    }}
-                  >
-                    <CreditCard className="h-3.5 w-3.5" strokeWidth={1.5} />
-                    <span>{st === "RespinsDeBanca" ? "Retry Payment with Stripe" : "Pay with Stripe"}</span>
-                  </Button>
-                )}
-                {isPending && hasPi && inspectedOrdin.referintaBancara && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="w-full gap-1.5"
-                    disabled={syncingPiId === inspectedOrdin.referintaBancara}
-                    onClick={() => void handleSyncStripeStatus(inspectedOrdin.referintaBancara!)}
-                  >
-                    <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.5} />
-                    <span>Sync Stripe PaymentIntent Status</span>
-                  </Button>
-                )}
+                <div className="space-y-2">
+                  {(st === "Creat" || st === "InAprobare") && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="w-full gap-1.5"
+                      disabled={approveOrdinMutation.isPending}
+                      onClick={() => approveOrdinMutation.mutate(inspectedOrdin.id)}
+                    >
+                      <CheckCircle2
+                        className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
+                        strokeWidth={1.5}
+                      />
+                      <span>Approve Payment Order (Four-Eyes)</span>
+                    </Button>
+                  )}
+                  {(st === "Creat" ||
+                    st === "InAprobare" ||
+                    st === "Aprobat" ||
+                    st === "RespinsDeBanca") && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="w-full gap-1.5 text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30"
+                      disabled={cancelOrdinMutation.isPending}
+                      onClick={() => {
+                        const motiv = window.prompt(
+                          "Cancel this payment order? Enter reason:",
+                          "Cancelled by treasury before settlement"
+                        );
+                        if (motiv !== null) {
+                          cancelOrdinMutation.mutate({
+                            id: inspectedOrdin.id,
+                            motiv: motiv.trim() || undefined,
+                          });
+                        }
+                      }}
+                    >
+                      <X className="h-3.5 w-3.5" strokeWidth={1.5} />
+                      <span>Cancel Payment Order</span>
+                    </Button>
+                  )}
+                  {canPay && (
+                    <Button
+                      size="sm"
+                      className="w-full gap-1.5"
+                      onClick={() => {
+                        const target = inspectedOrdin;
+                        setInspectedOrdin(null);
+                        handleOpenStripeCheckout(target);
+                      }}
+                    >
+                      <CreditCard className="h-3.5 w-3.5" strokeWidth={1.5} />
+                      <span>
+                        {st === "RespinsDeBanca" ? "Retry Payment with Stripe" : "Pay with Stripe"}
+                      </span>
+                    </Button>
+                  )}
+                  {isPending && hasPi && inspectedOrdin.referintaBancara && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="w-full gap-1.5"
+                      disabled={syncingPiId === inspectedOrdin.referintaBancara}
+                      onClick={() => void handleSyncStripeStatus(inspectedOrdin.referintaBancara!)}
+                    >
+                      <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.5} />
+                      <span>Sync Stripe PaymentIntent Status</span>
+                    </Button>
+                  )}
+                </div>
               </div>
-            </div>
-          );
-        })()}
+            );
+          })()}
       </SlideOverDrawer>
 
       {/* Create Payment Order Drawer */}
@@ -780,10 +838,14 @@ export function OrdinPlataListView() {
             >
               <option value="">Select Invoice...</option>
               {facturi
-                .filter((f) => String(f.stareFactura) !== "Platita" && String(f.stareFactura) !== "Anulata")
+                .filter(
+                  (f) =>
+                    String(f.stareFactura) !== "Platita" && String(f.stareFactura) !== "Anulata"
+                )
                 .map((f) => (
                   <option key={f.id} value={f.id}>
-                    {f.serieSiNumar} — {formatCurrency(f.restDePlata, f.moneda || "RON")} ({f.stareFactura})
+                    {f.serieSiNumar} — {formatCurrency(f.restDePlata, f.moneda || "RON")} (
+                    {f.stareFactura})
                   </option>
                 ))}
             </select>

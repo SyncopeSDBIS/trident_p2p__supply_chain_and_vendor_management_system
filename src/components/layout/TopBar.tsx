@@ -1,14 +1,20 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import { Search, LogOut, Shield, ChevronDown, Menu, Sun, Moon, LayoutGrid, HelpCircle } from "lucide-react";
+import {
+  Search,
+  LogOut,
+  Shield,
+  ChevronDown,
+  Menu,
+  Sun,
+  Moon,
+  LayoutGrid,
+  HelpCircle,
+} from "lucide-react";
 import { useUiStore } from "@/store/useUiStore";
 import { authService } from "@/services/authService";
 import { queryClient } from "@/lib/queryClient";
-import {
-  canPerformAction,
-  getRoleCode,
-  ROLE_OPTIONS,
-} from "@/lib/rbac";
+import { canPerformAction, getRoleCode, ROLE_OPTIONS } from "@/lib/rbac";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -177,10 +183,11 @@ export function TopBar() {
                   <DropdownMenuItem
                     key={r.role}
                     onClick={() => handleRoleSwitch(r.role)}
-                    className={`text-xs py-1 cursor-pointer ${currentRole === r.role
-                      ? "font-semibold bg-[#002B5B]/10 text-[#002B5B] dark:bg-[#002B5B]/40 dark:text-sky-300"
-                      : "text-slate-700 dark:text-zinc-300"
-                      }`}
+                    className={`text-xs py-1 cursor-pointer ${
+                      currentRole === r.role
+                        ? "font-semibold bg-[#002B5B]/10 text-[#002B5B] dark:bg-[#002B5B]/40 dark:text-sky-300"
+                        : "text-slate-700 dark:text-zinc-300"
+                    }`}
                   >
                     <div className="flex items-center justify-between w-full">
                       <span>{r.label}</span>

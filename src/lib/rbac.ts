@@ -111,7 +111,13 @@ export const MODULE_ROLES: Record<AppModule, readonly CanonicalRole[]> = {
   quality_suppliers: ["ROLE_ADMIN", "ROLE_QUALITY", "ROLE_PROCUREMENT"],
   quality_inspections: ["ROLE_ADMIN", "ROLE_QUALITY", "ROLE_WAREHOUSE"],
   quality_ncr: ["ROLE_ADMIN", "ROLE_QUALITY"],
-  system_documents: ["ROLE_ADMIN", "ROLE_PROCUREMENT", "ROLE_FINANCE", "ROLE_QUALITY", "ROLE_WAREHOUSE"],
+  system_documents: [
+    "ROLE_ADMIN",
+    "ROLE_PROCUREMENT",
+    "ROLE_FINANCE",
+    "ROLE_QUALITY",
+    "ROLE_WAREHOUSE",
+  ],
   system_datarest: ["ROLE_ADMIN"],
 };
 
@@ -134,7 +140,13 @@ export const ACTION_ROLES: Record<AppAction, readonly CanonicalRole[]> = {
   "supplier:manage": ["ROLE_ADMIN", "ROLE_QUALITY"],
   "inspection:manage": ["ROLE_ADMIN", "ROLE_QUALITY", "ROLE_WAREHOUSE"],
   "ncr:manage": ["ROLE_ADMIN", "ROLE_QUALITY"],
-  "document:upload": ["ROLE_ADMIN", "ROLE_PROCUREMENT", "ROLE_FINANCE", "ROLE_QUALITY", "ROLE_WAREHOUSE"],
+  "document:upload": [
+    "ROLE_ADMIN",
+    "ROLE_PROCUREMENT",
+    "ROLE_FINANCE",
+    "ROLE_QUALITY",
+    "ROLE_WAREHOUSE",
+  ],
   "document:delete": ["ROLE_ADMIN"],
   "admin:impersonate": ["ROLE_ADMIN"],
 };
@@ -157,7 +169,10 @@ export function isAdminRole(role?: string | null): boolean {
   return normalizeRole(role) === "ROLE_ADMIN";
 }
 
-export function hasRole(currentRole: string | null | undefined, allowedRoles?: readonly string[]): boolean {
+export function hasRole(
+  currentRole: string | null | undefined,
+  allowedRoles?: readonly string[]
+): boolean {
   const normalized = normalizeRole(currentRole);
   if (!normalized) return false;
   if (!allowedRoles || allowedRoles.length === 0) return true;
@@ -165,11 +180,17 @@ export function hasRole(currentRole: string | null | undefined, allowedRoles?: r
   return allowedRoles.some((allowed) => normalizeRole(allowed) === normalized);
 }
 
-export function canAccessModule(currentRole: string | null | undefined, module: AppModule): boolean {
+export function canAccessModule(
+  currentRole: string | null | undefined,
+  module: AppModule
+): boolean {
   return hasRole(currentRole, MODULE_ROLES[module]);
 }
 
-export function canPerformAction(currentRole: string | null | undefined, action: AppAction): boolean {
+export function canPerformAction(
+  currentRole: string | null | undefined,
+  action: AppAction
+): boolean {
   return hasRole(currentRole, ACTION_ROLES[action]);
 }
 

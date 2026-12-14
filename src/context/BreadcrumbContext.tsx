@@ -1,15 +1,5 @@
-import React, {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
-import {
-  DynamicBreadcrumbMeta,
-  PinnedBookmark,
-} from "@/models/breadcrumb.models";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { DynamicBreadcrumbMeta, PinnedBookmark } from "@/models/breadcrumb.models";
 
 const PINS_STORAGE_KEY = "trident_pinned_routes";
 
@@ -128,11 +118,7 @@ export function BreadcrumbProvider({ children }: { children: React.ReactNode }) 
     ]
   );
 
-  return (
-    <BreadcrumbContext.Provider value={value}>
-      {children}
-    </BreadcrumbContext.Provider>
-  );
+  return <BreadcrumbContext.Provider value={value}>{children}</BreadcrumbContext.Provider>;
 }
 
 export function useBreadcrumbContext(): BreadcrumbContextValue {

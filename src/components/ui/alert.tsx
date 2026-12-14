@@ -41,7 +41,9 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
       >
         {icons[variant]}
         <div>
-          {title && <h5 className="mb-0.5 text-xs font-semibold leading-none tracking-tight">{title}</h5>}
+          {title && (
+            <h5 className="mb-0.5 text-xs font-semibold leading-none tracking-tight">{title}</h5>
+          )}
           <div className="text-xs opacity-90">{children}</div>
           {onRetry && (
             <button

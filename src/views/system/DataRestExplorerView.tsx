@@ -153,7 +153,9 @@ function formatCellValue(value: unknown): string {
       return `${obj.valoare} ${obj.moneda}`;
     }
     const keys = Object.keys(obj);
-    return keys.length === 0 ? "{}" : `{${keys.slice(0, 3).join(", ")}${keys.length > 3 ? "…" : ""}}`;
+    return keys.length === 0
+      ? "{}"
+      : `{${keys.slice(0, 3).join(", ")}${keys.length > 3 ? "…" : ""}}`;
   }
   return String(value);
 }
@@ -181,7 +183,9 @@ function buildDiagnosticError(err: unknown, endpoint: string, durationMs: number
         status,
         code: "HTTP_401",
         title: "401 Unauthorized — Authentication Required",
-        detail: serverMsg || "JWT session is missing or expired. Sign in again with an administrator account.",
+        detail:
+          serverMsg ||
+          "JWT session is missing or expired. Sign in again with an administrator account.",
         durationMs,
       };
     }
@@ -319,9 +323,7 @@ function exportEmbeddedToCsv(collectionName: string, items: Array<Record<string,
   if (items.length === 0) return;
   const cols = Array.from(
     new Set(
-      items.flatMap((row) =>
-        Object.keys(row).filter((k) => k !== "_links" && k !== "_embedded")
-      )
+      items.flatMap((row) => Object.keys(row).filter((k) => k !== "_links" && k !== "_embedded"))
     )
   );
   const escape = (val: unknown) => {
@@ -335,7 +337,11 @@ function exportEmbeddedToCsv(collectionName: string, items: Array<Record<string,
   };
   const header = cols.map(escape).join(",");
   const rows = items.map((row) => cols.map((c) => escape(row[c])).join(","));
-  downloadBlob(`${collectionName}-export.csv`, [header, ...rows].join("\n"), "text/csv;charset=utf-8");
+  downloadBlob(
+    `${collectionName}-export.csv`,
+    [header, ...rows].join("\n"),
+    "text/csv;charset=utf-8"
+  );
 }
 
 export function DataRestExplorerView() {
@@ -415,8 +421,7 @@ export function DataRestExplorerView() {
           }
         });
 
-        const payload =
-          response.data && typeof response.data === "object" ? response.data : null;
+        const payload = response.data && typeof response.data === "object" ? response.data : null;
 
         setResult((prevResult) => {
           if (prevResult?.endpoint === targetEndpoint && prevResult.data) {
@@ -558,7 +563,9 @@ export function DataRestExplorerView() {
     return history
       .slice(0, historyIndex + 1)
       .map((stepPath, idx) => ({ stepPath, idx }))
-      .filter(({ stepPath }) => stepPath !== DEFAULT_ROOT && stepPath !== "/" && stepPath !== "/api")
+      .filter(
+        ({ stepPath }) => stepPath !== DEFAULT_ROOT && stepPath !== "/" && stepPath !== "/api"
+      )
       .map(({ stepPath, idx }) => {
         const compactLabel = stepPath.replace(/^\/api\/data-rest/, "") || "/";
         return {
@@ -674,14 +681,13 @@ export function DataRestExplorerView() {
     return map;
   }, [links]);
 
-  const statusTone =
-    !result
-      ? "bg-slate-100 text-slate-700"
-      : result.status >= 200 && result.status < 300
-        ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20"
-        : result.status >= 400
-          ? "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20"
-          : "bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-500/20";
+  const statusTone = !result
+    ? "bg-slate-100 text-slate-700"
+    : result.status >= 200 && result.status < 300
+      ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20"
+      : result.status >= 400
+        ? "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20"
+        : "bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-500/20";
 
   const applyCollectionQuery = (overrides: {
     size?: number;
@@ -797,9 +803,9 @@ export function DataRestExplorerView() {
   const diffEntries = useMemo(() => {
     const prev = previousSnapshots[endpoint];
     if (!prev || !payload) return [];
-    const keys = Array.from(
-      new Set([...Object.keys(prev), ...Object.keys(payload)])
-    ).filter((k) => k !== "_links" && k !== "alps");
+    const keys = Array.from(new Set([...Object.keys(prev), ...Object.keys(payload)])).filter(
+      (k) => k !== "_links" && k !== "alps"
+    );
     const diffs: Array<{ key: string; before: string; after: string }> = [];
     for (const key of keys) {
       const b = JSON.stringify(prev[key]);
@@ -895,7 +901,10 @@ export function DataRestExplorerView() {
       {/* Main Inspector Container */}
       <div className="bg-white dark:bg-[#111113] border border-slate-200 dark:border-zinc-800 rounded-[4px] p-3 space-y-3">
         {/* Request Bar: History + Method + Endpoint Input + Execute */}
-        <form onSubmit={handleManualSubmit} className="flex flex-wrap items-center gap-2 border-b border-slate-200 dark:border-zinc-800 pb-2.5">
+        <form
+          onSubmit={handleManualSubmit}
+          className="flex flex-wrap items-center gap-2 border-b border-slate-200 dark:border-zinc-800 pb-2.5"
+        >
           <div className="inline-flex items-center gap-1">
             <Button
               type="button"
@@ -979,27 +988,29 @@ export function DataRestExplorerView() {
             <span className="text-[10px] uppercase tracking-wider font-semibold shrink-0 mr-1">
               Trail:
             </span>
-            {history.slice(Math.max(0, historyIndex - 4), historyIndex + 1).map((step, idx, arr) => {
-              const targetIdx = Math.max(0, historyIndex - 4) + idx;
-              const isCurrent = targetIdx === historyIndex;
-              return (
-                <React.Fragment key={`${step}-${targetIdx}`}>
-                  <button
-                    type="button"
-                    onClick={() => setHistoryIndex(targetIdx)}
-                    className={cn(
-                      "font-mono px-1.5 py-0.5 rounded-[2px] shrink-0 cursor-pointer",
-                      isCurrent
-                        ? "bg-[#002B5B]/10 text-[#002B5B] dark:bg-[#0A4D96]/30 dark:text-[#38BDF8] font-semibold"
-                        : "hover:text-slate-900 dark:hover:text-zinc-100"
-                    )}
-                  >
-                    {step}
-                  </button>
-                  {idx < arr.length - 1 && <span className="opacity-40">/</span>}
-                </React.Fragment>
-              );
-            })}
+            {history
+              .slice(Math.max(0, historyIndex - 4), historyIndex + 1)
+              .map((step, idx, arr) => {
+                const targetIdx = Math.max(0, historyIndex - 4) + idx;
+                const isCurrent = targetIdx === historyIndex;
+                return (
+                  <React.Fragment key={`${step}-${targetIdx}`}>
+                    <button
+                      type="button"
+                      onClick={() => setHistoryIndex(targetIdx)}
+                      className={cn(
+                        "font-mono px-1.5 py-0.5 rounded-[2px] shrink-0 cursor-pointer",
+                        isCurrent
+                          ? "bg-[#002B5B]/10 text-[#002B5B] dark:bg-[#0A4D96]/30 dark:text-[#38BDF8] font-semibold"
+                          : "hover:text-slate-900 dark:hover:text-zinc-100"
+                      )}
+                    >
+                      {step}
+                    </button>
+                    {idx < arr.length - 1 && <span className="opacity-40">/</span>}
+                  </React.Fragment>
+                );
+              })}
           </div>
         )}
 
@@ -1007,7 +1018,12 @@ export function DataRestExplorerView() {
         {result && (
           <div className="flex flex-wrap items-center justify-between gap-2 bg-[#F8FAFC] dark:bg-[#09090B] border border-slate-200 dark:border-zinc-800 rounded-[4px] px-2.5 py-1.5 text-xs">
             <div className="flex flex-wrap items-center gap-2">
-              <span className={cn("font-mono font-semibold text-[11px] px-2 py-0.5 rounded-[3px] border", statusTone)}>
+              <span
+                className={cn(
+                  "font-mono font-semibold text-[11px] px-2 py-0.5 rounded-[3px] border",
+                  statusTone
+                )}
+              >
                 {result.method} {result.status} {result.statusText}
               </span>
               <span className="font-mono text-[11px] text-slate-500 dark:text-zinc-400 tabular-nums">
@@ -1106,7 +1122,9 @@ export function DataRestExplorerView() {
               <tbody className="divide-y divide-slate-100 dark:divide-zinc-800/70">
                 {Object.entries(result.headers).map(([k, v]) => (
                   <tr key={k}>
-                    <td className="px-2.5 py-1 text-[#002B5B] dark:text-[#38BDF8] font-medium">{k}</td>
+                    <td className="px-2.5 py-1 text-[#002B5B] dark:text-[#38BDF8] font-medium">
+                      {k}
+                    </td>
                     <td className="px-2.5 py-1 text-slate-700 dark:text-zinc-300 break-all">{v}</td>
                   </tr>
                 ))}
@@ -1202,7 +1220,10 @@ export function DataRestExplorerView() {
                 {alpsDescriptors && (
                   <div className="space-y-2">
                     <div className="flex items-center gap-1.5">
-                      <FileCode2 className="h-3.5 w-3.5 text-[#002B5B] dark:text-[#38BDF8]" strokeWidth={1.5} />
+                      <FileCode2
+                        className="h-3.5 w-3.5 text-[#002B5B] dark:text-[#38BDF8]"
+                        strokeWidth={1.5}
+                      />
                       <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
                         ALPS Resource Descriptors (v{payload.alps?.version || "1.0"})
                       </h2>
@@ -1229,7 +1250,10 @@ export function DataRestExplorerView() {
                               </td>
                               <td className="px-2.5 py-2 font-mono text-[11px] text-slate-600 dark:text-zinc-300">
                                 {desc.descriptor && desc.descriptor.length > 0
-                                  ? desc.descriptor.map((d) => d.name || d.id).filter(Boolean).join(", ")
+                                  ? desc.descriptor
+                                      .map((d) => d.name || d.id)
+                                      .filter(Boolean)
+                                      .join(", ")
                                   : desc.href || "—"}
                               </td>
                             </tr>
@@ -1410,10 +1434,7 @@ export function DataRestExplorerView() {
                                           onClick={() =>
                                             applyCollectionQuery({
                                               sort: col,
-                                              dir:
-                                                isSorted && sortDir === "asc"
-                                                  ? "desc"
-                                                  : "asc",
+                                              dir: isSorted && sortDir === "asc" ? "desc" : "asc",
                                             })
                                           }
                                           className={cn(
@@ -1443,13 +1464,18 @@ export function DataRestExplorerView() {
                             </thead>
                             <tbody className="divide-y divide-slate-100 dark:divide-zinc-800/70">
                               {filteredItems.map((item, rowIdx) => {
-                                const itemLinks = item._links as Record<string, HalLink> | undefined;
+                                const itemLinks = item._links as
+                                  Record<string, HalLink> | undefined;
                                 const selfHref = itemLinks?.self?.href;
                                 return (
                                   <tr
                                     key={selfHref || rowIdx}
                                     onClick={() => selfHref && navigateTo(selfHref)}
-                                    title={selfHref ? `Click to inspect ${normalizeHalHref(selfHref)}` : undefined}
+                                    title={
+                                      selfHref
+                                        ? `Click to inspect ${normalizeHalHref(selfHref)}`
+                                        : undefined
+                                    }
                                     className={cn(
                                       "group transition-colors",
                                       selfHref &&
@@ -1490,7 +1516,10 @@ export function DataRestExplorerView() {
                                             className="h-6 px-2 text-[11px] gap-1"
                                           >
                                             <span>Inspect</span>
-                                            <ExternalLink className="h-2.5 w-2.5" strokeWidth={1.5} />
+                                            <ExternalLink
+                                              className="h-2.5 w-2.5"
+                                              strokeWidth={1.5}
+                                            />
                                           </Button>
                                           <ChevronRight
                                             className="h-3.5 w-3.5 text-slate-300 dark:text-zinc-600 group-hover:text-[#002B5B] dark:group-hover:text-[#38BDF8] group-hover:translate-x-0.5 transition-all"
@@ -1681,7 +1710,10 @@ export function DataRestExplorerView() {
                       className="px-2.5 py-2 bg-[#F8FAFC] dark:bg-[#18181B] border border-slate-200 dark:border-zinc-800 rounded-[4px] flex items-center justify-between gap-2 text-xs"
                     >
                       <div className="flex items-center gap-1.5 min-w-0">
-                        <LinkIcon className="h-3.5 w-3.5 text-[#002B5B] dark:text-[#38BDF8] shrink-0" strokeWidth={1.5} />
+                        <LinkIcon
+                          className="h-3.5 w-3.5 text-[#002B5B] dark:text-[#38BDF8] shrink-0"
+                          strokeWidth={1.5}
+                        />
                         <span className="font-mono font-semibold text-slate-800 dark:text-zinc-200 truncate">
                           {link.rel}
                         </span>
@@ -1698,7 +1730,10 @@ export function DataRestExplorerView() {
                         title={`GET ${normalizeHalHref(link.href)}`}
                       >
                         <span className="truncate">{normalizeHalHref(link.href)}</span>
-                        <ExternalLink className="h-2.5 w-2.5 shrink-0 opacity-60" strokeWidth={1.5} />
+                        <ExternalLink
+                          className="h-2.5 w-2.5 shrink-0 opacity-60"
+                          strokeWidth={1.5}
+                        />
                       </button>
                     </div>
                   ))}

@@ -42,8 +42,7 @@ async function performSilentTokenRefresh(): Promise<string | null> {
 
   const isPersistent = Boolean(localStorage.getItem("auth_refresh_token"));
   const refreshToken =
-    localStorage.getItem("auth_refresh_token") ??
-    sessionStorage.getItem("auth_refresh_token");
+    localStorage.getItem("auth_refresh_token") ?? sessionStorage.getItem("auth_refresh_token");
 
   if (!refreshToken) {
     return null;

@@ -33,8 +33,7 @@ const SEVERITY_NODE_STYLES: Record<string, string> = {
     "border-amber-500/35 bg-amber-50/70 dark:bg-amber-500/[0.08] text-amber-900 dark:text-amber-200",
   destructive:
     "border-rose-500/35 bg-rose-50/70 dark:bg-rose-500/[0.08] text-rose-900 dark:text-rose-200",
-  info:
-    "border-sky-500/35 bg-sky-50/70 dark:bg-sky-500/[0.08] text-[#002B5B] dark:text-sky-200",
+  info: "border-sky-500/35 bg-sky-50/70 dark:bg-sky-500/[0.08] text-[#002B5B] dark:text-sky-200",
   secondary:
     "border-slate-300 dark:border-zinc-700 bg-slate-100/80 dark:bg-zinc-800/70 text-slate-800 dark:text-zinc-200",
 };
@@ -80,10 +79,7 @@ export function ErpHelpCenterView() {
 
   const activeStateCode = useMemo(() => {
     if (!activePipeline) return null;
-    const allInPipeline = [
-      ...activePipeline.happyPath,
-      ...activePipeline.exceptionStates,
-    ];
+    const allInPipeline = [...activePipeline.happyPath, ...activePipeline.exceptionStates];
     if (selectedStateCode && allInPipeline.includes(selectedStateCode)) {
       return selectedStateCode;
     }
@@ -91,7 +87,7 @@ export function ErpHelpCenterView() {
   }, [activePipeline, selectedStateCode]);
 
   const activeStateMeta = getStatusMeta(activeStateCode);
-  const pipelineCounts = activePipeline ? liveCounts[activePipeline.id] ?? {} : {};
+  const pipelineCounts = activePipeline ? (liveCounts[activePipeline.id] ?? {}) : {};
 
   const totalLiveRecords = useMemo(() => {
     return Object.values(liveCounts).reduce(
@@ -173,7 +169,8 @@ export function ErpHelpCenterView() {
             ERP Workflow &amp; Reference Guide
           </h1>
           <p className="text-xs text-slate-500 dark:text-zinc-400">
-            Auto-updated living documentation powered by backend Java domain enums, live PostgreSQL state counts, and RBAC policy
+            Auto-updated living documentation powered by backend Java domain enums, live PostgreSQL
+            state counts, and RBAC policy
           </p>
         </div>
 
@@ -190,7 +187,10 @@ export function ErpHelpCenterView() {
             disabled={isFetching}
             className="gap-1.5"
           >
-            <RefreshCw className={cn("h-3.5 w-3.5", isFetching && "animate-spin")} strokeWidth={1.5} />
+            <RefreshCw
+              className={cn("h-3.5 w-3.5", isFetching && "animate-spin")}
+              strokeWidth={1.5}
+            />
             <span>Refresh Live Counts</span>
           </Button>
         </div>
@@ -478,7 +478,8 @@ export function ErpHelpCenterView() {
                   <div className="lg:col-span-7 rounded-[4px] border border-slate-200 dark:border-zinc-800 overflow-hidden">
                     <div className="px-3 py-2 bg-[#F8FAFC] dark:bg-[#18181B] border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between">
                       <span className="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300">
-                        Allowed Transitions &amp; Escape Hatches ({activePipeline.transitions.length})
+                        Allowed Transitions &amp; Escape Hatches (
+                        {activePipeline.transitions.length})
                       </span>
                     </div>
                     <div className="overflow-x-auto max-h-64 overflow-y-auto">
@@ -486,7 +487,9 @@ export function ErpHelpCenterView() {
                         <thead className="bg-slate-50/70 dark:bg-zinc-900/50 border-b border-slate-200 dark:border-zinc-800 text-[10.5px] text-slate-500 dark:text-zinc-400">
                           <tr>
                             <th className="px-2.5 py-1.5 font-semibold">Transition</th>
-                            <th className="px-2.5 py-1.5 font-semibold">Trigger / Business Action</th>
+                            <th className="px-2.5 py-1.5 font-semibold">
+                              Trigger / Business Action
+                            </th>
                             <th className="px-2.5 py-1.5 font-semibold text-right">Path</th>
                           </tr>
                         </thead>
@@ -597,17 +600,17 @@ export function ErpHelpCenterView() {
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-zinc-800/70">
                   {filteredDictionary.map((item) => (
-                    <tr key={`${item.category}-${item.code}`} className="hover:bg-slate-50/70 dark:hover:bg-zinc-900/40">
+                    <tr
+                      key={`${item.category}-${item.code}`}
+                      className="hover:bg-slate-50/70 dark:hover:bg-zinc-900/40"
+                    >
                       <td className="px-3 py-2 whitespace-nowrap">
                         <StatusBadge status={item.code} />
                       </td>
                       <td className="px-3 py-2 font-mono text-[11px] text-slate-600 dark:text-zinc-400 whitespace-nowrap">
                         {item.code}
                         {item.immutable && (
-                          <Lock
-                            className="inline h-3 w-3 ml-1.5 opacity-60"
-                            strokeWidth={1.75}
-                          />
+                          <Lock className="inline h-3 w-3 ml-1.5 opacity-60" strokeWidth={1.75} />
                         )}
                       </td>
                       <td className="px-3 py-2 text-[11px] text-slate-500 dark:text-zinc-400 whitespace-nowrap">
@@ -634,7 +637,10 @@ export function ErpHelpCenterView() {
           {/* Governance Rules Grid */}
           <div className="space-y-2">
             <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
-              <Sparkles className="h-3.5 w-3.5 text-[#002B5B] dark:text-[#38BDF8]" strokeWidth={1.5} />
+              <Sparkles
+                className="h-3.5 w-3.5 text-[#002B5B] dark:text-[#38BDF8]"
+                strokeWidth={1.5}
+              />
               <span>Enforced ERP Business Rules (From Backend Policy)</span>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -683,7 +689,8 @@ export function ErpHelpCenterView() {
                           key={r.role}
                           className={cn(
                             "px-3 py-2 font-mono font-semibold text-center",
-                            r.role === currentRole && "text-[#002B5B] dark:text-[#38BDF8] bg-[#EFF6FF]/60 dark:bg-[#0A4D96]/15"
+                            r.role === currentRole &&
+                              "text-[#002B5B] dark:text-[#38BDF8] bg-[#EFF6FF]/60 dark:bg-[#0A4D96]/15"
                           )}
                         >
                           {r.code}

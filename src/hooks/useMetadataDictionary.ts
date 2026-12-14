@@ -23,9 +23,7 @@ export function useMetadataDictionary() {
     refetchOnWindowFocus: false,
   });
 
-  const getStatusMeta = (
-    status: string | undefined | null
-  ): StatusDefinitionDTO | undefined => {
+  const getStatusMeta = (status: string | undefined | null): StatusDefinitionDTO | undefined => {
     if (!status) return undefined;
     return query.data?.statuses?.[status];
   };

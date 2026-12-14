@@ -27,8 +27,7 @@ const VARIANT_PILL_STYLES: Record<EnterpriseBadgeVariant, string> = {
     "border-emerald-600/25 bg-emerald-50/90 text-emerald-800 dark:border-emerald-500/35 dark:bg-emerald-500/15 dark:text-emerald-300",
   warning:
     "border-amber-600/25 bg-amber-50/90 text-amber-800 dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-300",
-  info:
-    "border-sky-600/25 bg-sky-50/90 text-[#002B5B] dark:border-sky-500/35 dark:bg-sky-500/15 dark:text-sky-300",
+  info: "border-sky-600/25 bg-sky-50/90 text-[#002B5B] dark:border-sky-500/35 dark:bg-sky-500/15 dark:text-sky-300",
   destructive:
     "border-rose-600/25 bg-rose-50/90 text-rose-800 dark:border-rose-500/35 dark:bg-rose-500/15 dark:text-rose-300",
   danger:
@@ -142,10 +141,7 @@ export function InfoBadgePopover({
     };
     const handleOutsideClick = (e: MouseEvent) => {
       const target = e.target as Node;
-      if (
-        triggerRef.current?.contains(target) ||
-        popoverRef.current?.contains(target)
-      ) {
+      if (triggerRef.current?.contains(target) || popoverRef.current?.contains(target)) {
         return;
       }
       setIsPinned(false);
@@ -272,10 +268,7 @@ export function InfoBadgePopover({
                 </div>
                 <div className="flex items-center gap-1.5 mt-0.5">
                   <span
-                    className={cn(
-                      "h-2 w-2 rounded-full shrink-0",
-                      VARIANT_DOT_STYLES[variant]
-                    )}
+                    className={cn("h-2 w-2 rounded-full shrink-0", VARIANT_DOT_STYLES[variant])}
                   />
                   <span className="text-xs font-semibold text-slate-900 dark:text-zinc-100 truncate">
                     {title || label}

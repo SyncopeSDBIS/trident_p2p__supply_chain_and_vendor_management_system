@@ -1,13 +1,7 @@
 import { apiClient } from "./apiClient";
 
 export type StatusSeverity =
-  | "success"
-  | "warning"
-  | "destructive"
-  | "info"
-  | "secondary"
-  | "default"
-  | "outline";
+  "success" | "warning" | "destructive" | "info" | "secondary" | "default" | "outline";
 
 export interface StatusDefinitionDTO {
   code: string;

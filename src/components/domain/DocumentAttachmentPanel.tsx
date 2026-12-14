@@ -115,7 +115,10 @@ export function DocumentAttachmentPanel({ referintaId }: { referintaId: string }
             className="py-1.5 px-2 flex items-center justify-between hover:bg-[#F1F5F9] dark:hover:bg-[#18181B]"
           >
             <div className="flex items-center gap-2 min-w-0">
-              <FileText className="h-3.5 w-3.5 text-slate-500 dark:text-zinc-400 shrink-0" strokeWidth={1.5} />
+              <FileText
+                className="h-3.5 w-3.5 text-slate-500 dark:text-zinc-400 shrink-0"
+                strokeWidth={1.5}
+              />
               <div className="min-w-0">
                 <span className="font-medium text-slate-900 dark:text-zinc-100 block truncate">
                   {doc.numeFisier}

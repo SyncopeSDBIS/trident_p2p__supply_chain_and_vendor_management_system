@@ -1,12 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { loadStripe, Stripe } from "@stripe/stripe-js";
 import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -335,7 +330,10 @@ export function StripeCheckoutDialog({
         {/* Pinned Header */}
         <DialogHeader className="px-5 py-3.5 pr-11 border-b border-slate-200 dark:border-zinc-800 shrink-0">
           <DialogTitle className="flex items-center gap-2 text-sm">
-            <CreditCard className="h-4 w-4 text-[#002B5B] dark:text-[#38BDF8] shrink-0" strokeWidth={1.5} />
+            <CreditCard
+              className="h-4 w-4 text-[#002B5B] dark:text-[#38BDF8] shrink-0"
+              strokeWidth={1.5}
+            />
             <span>Stripe Settlement Checkout</span>
             {pkInfo.mode === "test" && (
               <span className="ml-auto font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded-[3px] bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">

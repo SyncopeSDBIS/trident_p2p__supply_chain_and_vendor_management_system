@@ -195,11 +195,7 @@ export function LoginView() {
               </label>
             </div>
 
-            <Button
-              type="submit"
-              disabled={isLoggingIn}
-              className="w-full h-9 mt-2 gap-2"
-            >
+            <Button type="submit" disabled={isLoggingIn} className="w-full h-9 mt-2 gap-2">
               {isLoggingIn ? (
                 <>
                   <Loader2 className="h-3.5 w-3.5 animate-spin" strokeWidth={2} />

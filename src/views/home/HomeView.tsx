@@ -325,7 +325,10 @@ export function HomeView() {
                         </div>
                         <StatusBadge status={po.stareComanda} />
                       </div>
-                      <ArrowUpRight className="h-3.5 w-3.5 text-slate-300 dark:text-zinc-600 group-hover:text-[#002B5B] dark:group-hover:text-[#38BDF8] transition-colors" strokeWidth={1.75} />
+                      <ArrowUpRight
+                        className="h-3.5 w-3.5 text-slate-300 dark:text-zinc-600 group-hover:text-[#002B5B] dark:group-hover:text-[#38BDF8] transition-colors"
+                        strokeWidth={1.75}
+                      />
                     </div>
                   </button>
                 ))}
@@ -375,7 +378,10 @@ export function HomeView() {
                         </div>
                         <StatusBadge status={inv.stareFactura} />
                       </div>
-                      <ArrowUpRight className="h-3.5 w-3.5 text-slate-300 dark:text-zinc-600 group-hover:text-[#002B5B] dark:group-hover:text-[#38BDF8] transition-colors" strokeWidth={1.75} />
+                      <ArrowUpRight
+                        className="h-3.5 w-3.5 text-slate-300 dark:text-zinc-600 group-hover:text-[#002B5B] dark:group-hover:text-[#38BDF8] transition-colors"
+                        strokeWidth={1.75}
+                      />
                     </div>
                   </button>
                 ))}
@@ -428,7 +434,10 @@ export function HomeView() {
                         </div>
                         <StatusBadge status={ncr.stareNcr} />
                       </div>
-                      <ArrowUpRight className="h-3.5 w-3.5 text-slate-300 dark:text-zinc-600 group-hover:text-[#002B5B] dark:group-hover:text-[#38BDF8] transition-colors" strokeWidth={1.75} />
+                      <ArrowUpRight
+                        className="h-3.5 w-3.5 text-slate-300 dark:text-zinc-600 group-hover:text-[#002B5B] dark:group-hover:text-[#38BDF8] transition-colors"
+                        strokeWidth={1.75}
+                      />
                     </div>
                   </button>
                 ))}

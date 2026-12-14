@@ -287,10 +287,7 @@ export function BrandLogo({
         className
       )}
     >
-      <BrandMark
-        animated="hover"
-        className={cn("shrink-0", MARK_SIZE_CLASSES[size])}
-      />
+      <BrandMark animated="hover" className={cn("shrink-0", MARK_SIZE_CLASSES[size])} />
       {showWordmark && (
         <div className="flex flex-col leading-none">
           <span

@@ -100,7 +100,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-
 /* =========================================================
    TRIDENT BRAND MOTION (GPU-ONLY: transform, opacity, background-position)
    ========================================================= */
@@ -114,40 +113,103 @@
 }
 
 @keyframes armLeftBreath {
-  0%, 24% { transform: translate(6px, 0); }
-  44%, 85% { transform: translate(0, 0); }
-  96%, 100% { transform: translate(6px, 0); }
+  0%,
+  24% {
+    transform: translate(6px, 0);
+  }
+  44%,
+  85% {
+    transform: translate(0, 0);
+  }
+  96%,
+  100% {
+    transform: translate(6px, 0);
+  }
 }
 
 @keyframes armRightBreath {
-  0%, 24% { transform: translate(-6px, 0); }
-  44%, 85% { transform: translate(0, 0); }
-  96%, 100% { transform: translate(-6px, 0); }
+  0%,
+  24% {
+    transform: translate(-6px, 0);
+  }
+  44%,
+  85% {
+    transform: translate(0, 0);
+  }
+  96%,
+  100% {
+    transform: translate(-6px, 0);
+  }
 }
 
 @keyframes innerParcelReveal {
-  0%, 22% { opacity: 0.9; }
-  38%, 84% { opacity: 0.22; }
-  96%, 100% { opacity: 0.9; }
+  0%,
+  22% {
+    opacity: 0.9;
+  }
+  38%,
+  84% {
+    opacity: 0.22;
+  }
+  96%,
+  100% {
+    opacity: 0.9;
+  }
 }
 
 @keyframes arrowPierce {
-  0%, 22% { transform: translateY(195px); opacity: 0; }
-  28% { opacity: 1; }
-  44%, 85% { transform: translateY(0px); opacity: 1; }
-  95%, 100% { transform: translateY(-210px); opacity: 0; }
+  0%,
+  22% {
+    transform: translateY(195px);
+    opacity: 0;
+  }
+  28% {
+    opacity: 1;
+  }
+  44%,
+  85% {
+    transform: translateY(0px);
+    opacity: 1;
+  }
+  95%,
+  100% {
+    transform: translateY(-210px);
+    opacity: 0;
+  }
 }
 
 @keyframes pierceRipple {
-  0%, 33% { transform: scale(0.3); opacity: 0; }
-  41% { opacity: 0.45; }
-  58%, 100% { transform: scale(1.7); opacity: 0; }
+  0%,
+  33% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  41% {
+    opacity: 0.45;
+  }
+  58%,
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
 }
 
 @keyframes textReveal {
-  0%, 42% { opacity: 0; transform: translateY(12px); }
-  54%, 85% { opacity: 1; transform: translateY(0); }
-  95%, 100% { opacity: 0; transform: translateY(-8px); }
+  0%,
+  42% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  54%,
+  85% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  95%,
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
 }
 
 .trident-kinetic-arm-left {
@@ -211,12 +273,7 @@
 }
 
 .trident-wordmark-shimmer {
-  background-image: linear-gradient(
-    110deg,
-    currentColor 38%,
-    #38bdf8 50%,
-    currentColor 62%
-  );
+  background-image: linear-gradient(110deg, currentColor 38%, #38bdf8 50%, currentColor 62%);
   background-size: 260% 100%;
   background-position: 120% 50%;
   -webkit-background-clip: text;
@@ -235,7 +292,7 @@
   --ad-spotlight: rgba(255, 255, 255, 0.95);
   --ad-aura: rgba(0, 43, 91, 0.08);
   --ad-horizon: rgba(0, 43, 91, 0.045);
-  --ad-accent-cyan: #0284C7;
+  --ad-accent-cyan: #0284c7;
   --ad-skyline-fill: rgba(15, 23, 42, 0.06);
   --ad-skyline-stroke: rgba(15, 23, 42, 0.22);
   --ad-window: rgba(2, 132, 199, 0.28);
@@ -247,39 +304,39 @@
   --ad-road-dash: rgba(15, 23, 42, 0.32);
   --ad-road-bottom: rgba(15, 23, 42, 0.1);
   --ad-truck-shadow: rgba(15, 23, 42, 0.16);
-  --ad-chassis: #0F172A;
-  --ad-chrome: #94A3B8;
+  --ad-chassis: #0f172a;
+  --ad-chrome: #94a3b8;
   --ad-exhaust: rgba(100, 116, 139, 0.22);
-  --ad-trailer-bg: #FFFFFF;
-  --ad-trailer-border: #002B5B;
+  --ad-trailer-bg: #ffffff;
+  --ad-trailer-border: #002b5b;
   --ad-trailer-rib: rgba(15, 23, 42, 0.07);
-  --ad-door: #002B5B;
-  --ad-brand-bar: #002B5B;
-  --ad-trailer-logo: #002B5B;
-  --ad-cab-top: #002B5B;
-  --ad-cab-bottom: #0A4D96;
-  --ad-cab-border: #002B5B;
-  --ad-windshield: #E0F2FE;
+  --ad-door: #002b5b;
+  --ad-brand-bar: #002b5b;
+  --ad-trailer-logo: #002b5b;
+  --ad-cab-top: #002b5b;
+  --ad-cab-bottom: #0a4d96;
+  --ad-cab-border: #002b5b;
+  --ad-windshield: #e0f2fe;
   --ad-beam-start: rgba(2, 132, 199, 0.16);
   --ad-beam-end: rgba(2, 132, 199, 0);
-  --ad-wheel-rim: #0F172A;
-  --ad-wheel-hub: #F8FAFC;
+  --ad-wheel-rim: #0f172a;
+  --ad-wheel-hub: #f8fafc;
   --ad-parcel-shadow: rgba(15, 23, 42, 0.2);
-  --ad-box-top: #FFFFFF;
-  --ad-box-left: #F1F5F9;
-  --ad-box-right: #CBD5E1;
-  --ad-box-stroke: #002B5B;
+  --ad-box-top: #ffffff;
+  --ad-box-left: #f1f5f9;
+  --ad-box-right: #cbd5e1;
+  --ad-box-stroke: #002b5b;
   --ad-label-bg: rgba(2, 132, 199, 0.25);
   --ad-map-fill-start: rgba(186, 230, 253, 0.52);
   --ad-map-fill-end: rgba(224, 242, 254, 0.72);
-  --ad-wordmark-color: #002B5B;
+  --ad-wordmark-color: #002b5b;
 }
 
 .dark {
   --ad-spotlight: rgba(39, 39, 42, 0.45);
   --ad-aura: rgba(56, 189, 248, 0.14);
   --ad-horizon: rgba(255, 255, 255, 0.035);
-  --ad-accent-cyan: #38BDF8;
+  --ad-accent-cyan: #38bdf8;
   --ad-skyline-fill: rgba(255, 255, 255, 0.05);
   --ad-skyline-stroke: rgba(255, 255, 255, 0.18);
   --ad-window: rgba(56, 189, 248, 0.35);
@@ -291,32 +348,32 @@
   --ad-road-dash: rgba(255, 255, 255, 0.32);
   --ad-road-bottom: rgba(255, 255, 255, 0.1);
   --ad-truck-shadow: rgba(0, 0, 0, 0.72);
-  --ad-chassis: #09090B;
-  --ad-chrome: #71717A;
+  --ad-chassis: #09090b;
+  --ad-chrome: #71717a;
   --ad-exhaust: rgba(244, 244, 245, 0.16);
-  --ad-trailer-bg: #18181B;
-  --ad-trailer-border: #A1A1AA;
+  --ad-trailer-bg: #18181b;
+  --ad-trailer-border: #a1a1aa;
   --ad-trailer-rib: rgba(255, 255, 255, 0.12);
-  --ad-door: #38BDF8;
-  --ad-brand-bar: #27272A;
-  --ad-trailer-logo: #F4F4F5;
-  --ad-cab-top: #27272A;
-  --ad-cab-bottom: #18181B;
+  --ad-door: #38bdf8;
+  --ad-brand-bar: #27272a;
+  --ad-trailer-logo: #f4f4f5;
+  --ad-cab-top: #27272a;
+  --ad-cab-bottom: #18181b;
   --ad-cab-border: rgba(255, 255, 255, 0.22);
-  --ad-windshield: #BAE6FD;
+  --ad-windshield: #bae6fd;
   --ad-beam-start: rgba(224, 242, 254, 0.26);
   --ad-beam-end: rgba(224, 242, 254, 0);
-  --ad-wheel-rim: #52525B;
-  --ad-wheel-hub: #E4E4E7;
+  --ad-wheel-rim: #52525b;
+  --ad-wheel-hub: #e4e4e7;
   --ad-parcel-shadow: rgba(0, 0, 0, 0.75);
-  --ad-box-top: #FAFAFA;
-  --ad-box-left: #E4E4E7;
-  --ad-box-right: #A1A1AA;
-  --ad-box-stroke: #18181B;
+  --ad-box-top: #fafafa;
+  --ad-box-left: #e4e4e7;
+  --ad-box-right: #a1a1aa;
+  --ad-box-stroke: #18181b;
   --ad-label-bg: rgba(56, 189, 248, 0.45);
   --ad-map-fill-start: rgba(56, 189, 248, 0.14);
   --ad-map-fill-end: rgba(39, 39, 42, 0.55);
-  --ad-wordmark-color: #FFFFFF;
+  --ad-wordmark-color: #ffffff;
 }
 
 /* =========================================================
@@ -339,89 +396,232 @@
 
 /* --- ACT 1: 2D PERSON ON LAPTOP (0–20%, continuous drift + touching handoff) --- */
 @keyframes tridentAct1Loop {
-  0% { opacity: 0; transform: translate3d(0, 4px, 0) scale3d(0.985, 0.985, 1); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
-  3% { opacity: 1; transform: translate3d(0, 0, 0) scale3d(1, 1, 1); animation-timing-function: linear; }
-  17% { opacity: 1; transform: translate3d(-4px, -2px, 0) scale3d(1.01, 1.01, 1); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
-  20%, 100% { opacity: 0; transform: translate3d(-8px, -4px, 0) scale3d(1.025, 1.025, 1); }
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0) scale3d(0.985, 0.985, 1);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  3% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+    animation-timing-function: linear;
+  }
+  17% {
+    opacity: 1;
+    transform: translate3d(-4px, -2px, 0) scale3d(1.01, 1.01, 1);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  20%,
+  100% {
+    opacity: 0;
+    transform: translate3d(-8px, -4px, 0) scale3d(1.025, 1.025, 1);
+  }
 }
 
 @keyframes tridentAct1Arm {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(2px, -2px, 0); }
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(2px, -2px, 0);
+  }
 }
 
 @keyframes tridentAct1OrderCard {
-  0%, 2% { opacity: 0; transform: translate3d(0, 18px, 0) scale3d(0.95, 0.95, 1); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
-  6%, 18% { opacity: 1; transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
-  21%, 100% { opacity: 0; transform: translate3d(0, -10px, 0) scale3d(0.98, 0.98, 1); }
+  0%,
+  2% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale3d(0.95, 0.95, 1);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  6%,
+  18% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+  21%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) scale3d(0.98, 0.98, 1);
+  }
 }
 
 @keyframes tridentAct1Cursor {
-  0%, 5% { opacity: 0; transform: translate3d(-44px, 32px, 0); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
-  7% { opacity: 1; transform: translate3d(-44px, 32px, 0); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
-  11.5% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-  12.6% { opacity: 1; transform: translate3d(0, 1px, 0) scale(0.9); }
-  13.8%, 18% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-  20%, 100% { opacity: 0; }
+  0%,
+  5% {
+    opacity: 0;
+    transform: translate3d(-44px, 32px, 0);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  7% {
+    opacity: 1;
+    transform: translate3d(-44px, 32px, 0);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  11.5% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  12.6% {
+    opacity: 1;
+    transform: translate3d(0, 1px, 0) scale(0.9);
+  }
+  13.8%,
+  18% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  20%,
+  100% {
+    opacity: 0;
+  }
 }
 
 @keyframes tridentAct1CtaPress {
-  0%, 11.8% { transform: scale(1); }
-  12.6% { transform: scale(0.94); }
-  13.8%, 100% { transform: scale(1); }
+  0%,
+  11.8% {
+    transform: scale(1);
+  }
+  12.6% {
+    transform: scale(0.94);
+  }
+  13.8%,
+  100% {
+    transform: scale(1);
+  }
 }
 
 @keyframes tridentAct1ClickRing {
-  0%, 12.2% { opacity: 0; transform: scale(0.4); }
-  13.4% { opacity: 0.85; transform: scale(1.05); }
-  16.5%, 100% { opacity: 0; transform: scale(1.8); }
+  0%,
+  12.2% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  13.4% {
+    opacity: 0.85;
+    transform: scale(1.05);
+  }
+  16.5%,
+  100% {
+    opacity: 0;
+    transform: scale(1.8);
+  }
 }
 
 @keyframes tridentAct1CheckBadge {
-  0%, 12.8% { opacity: 0; transform: scale(0.4); }
-  14.5%, 19% { opacity: 1; transform: scale(1); }
-  21%, 100% { opacity: 0; transform: scale(0.8); }
+  0%,
+  12.8% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  14.5%,
+  19% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  21%,
+  100% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
 }
 
 @keyframes tridentAct1Steam {
-  0% { opacity: 0; transform: translate3d(0, 4px, 0); }
-  50% { opacity: 0.55; }
-  100% { opacity: 0; transform: translate3d(0, -8px, 0); }
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+  50% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0);
+  }
 }
 
 /* --- ACT 2: ROMANIA LOGISTICS MAP (20–39.5%, continuous zoom + touching handoff) --- */
 @keyframes tridentAct2Loop {
-  0%, 20% { opacity: 0; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
-  23% { opacity: 1; }
-  36.5% { opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
-  39.5%, 100% { opacity: 0; }
+  0%,
+  20% {
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  23% {
+    opacity: 1;
+  }
+  36.5% {
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  39.5%,
+  100% {
+    opacity: 0;
+  }
 }
 
 @keyframes tridentAct2Camera {
-  0%, 20% { transform: scale3d(0.95, 0.95, 1); animation-timing-function: cubic-bezier(0.22, 0.65, 0.36, 1); }
-  39.5%, 100% { transform: scale3d(1.13, 1.13, 1); }
+  0%,
+  20% {
+    transform: scale3d(0.95, 0.95, 1);
+    animation-timing-function: cubic-bezier(0.22, 0.65, 0.36, 1);
+  }
+  39.5%,
+  100% {
+    transform: scale3d(1.13, 1.13, 1);
+  }
 }
 
 @keyframes tridentAct2RouteDraw {
-  0%, 21.5% { stroke-dashoffset: 480; opacity: 0.25; }
-  23% { opacity: 1; }
-  36.5%, 100% { stroke-dashoffset: 0; opacity: 1; }
+  0%,
+  21.5% {
+    stroke-dashoffset: 480;
+    opacity: 0.25;
+  }
+  23% {
+    opacity: 1;
+  }
+  36.5%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
 }
 
 @keyframes tridentAct2HubPulse {
-  0%, 100% { transform: scale(0.85); opacity: 0.35; }
-  50% { transform: scale(1.45); opacity: 0.85; }
+  0%,
+  100% {
+    transform: scale(0.85);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scale(1.45);
+    opacity: 0.85;
+  }
 }
 
 @keyframes tridentAct2Reticle {
-  0%, 30% { opacity: 0; transform: scale(1.6) rotate(0deg); }
-  34% { opacity: 0.95; transform: scale(1) rotate(35deg); }
-  39%, 100% { opacity: 0; transform: scale(0.6) rotate(75deg); }
+  0%,
+  30% {
+    opacity: 0;
+    transform: scale(1.6) rotate(0deg);
+  }
+  34% {
+    opacity: 0.95;
+    transform: scale(1) rotate(35deg);
+  }
+  39%,
+  100% {
+    opacity: 0;
+    transform: scale(0.6) rotate(75deg);
+  }
 }
 
 /* --- ACT 3: TOP-DOWN AERIAL HIGHWAY (39.5–53.5%, smooth drone dive-down camera transition) --- */
 @keyframes tridentAct3Loop {
-  0%, 39.5% {
+  0%,
+  39.5% {
     opacity: 0;
     transform: translate3d(0, -10px, 0) scale3d(1.04, 1.04, 1);
     animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
@@ -436,35 +636,62 @@
     transform: translate3d(0, 0, 0) scale3d(1.015, 1.015, 1);
     animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   }
-  53.5%, 100% {
+  53.5%,
+  100% {
     opacity: 0;
     transform: translate3d(0, 14px, 0) scale3d(1.06, 0.94, 1);
   }
 }
 
 @keyframes tridentAct3TruckTop {
-  0%, 39.5% { transform: translate3d(-440px, 0, 0); animation-timing-function: cubic-bezier(0.25, 0.45, 0.35, 1); }
-  53.5%, 100% { transform: translate3d(520px, 0, 0); }
+  0%,
+  39.5% {
+    transform: translate3d(-440px, 0, 0);
+    animation-timing-function: cubic-bezier(0.25, 0.45, 0.35, 1);
+  }
+  53.5%,
+  100% {
+    transform: translate3d(520px, 0, 0);
+  }
 }
 
 @keyframes tridentAct3Terrain {
-  0%, 39.5% { transform: translate3d(0, 0, 0); }
-  53.5%, 100% { transform: translate3d(-190px, 0, 0); }
+  0%,
+  39.5% {
+    transform: translate3d(0, 0, 0);
+  }
+  53.5%,
+  100% {
+    transform: translate3d(-190px, 0, 0);
+  }
 }
 
 @keyframes tridentAct3Overpass {
-  0%, 40.5% { transform: translate3d(260px, 0, 0); }
-  53.5%, 100% { transform: translate3d(-780px, 0, 0); }
+  0%,
+  40.5% {
+    transform: translate3d(260px, 0, 0);
+  }
+  53.5%,
+  100% {
+    transform: translate3d(-780px, 0, 0);
+  }
 }
 
 @keyframes tridentAct3Oncoming {
-  0%, 39.5% { transform: translate3d(220px, 0, 0); }
-  53.5%, 100% { transform: translate3d(-860px, 0, 0); }
+  0%,
+  39.5% {
+    transform: translate3d(220px, 0, 0);
+  }
+  53.5%,
+  100% {
+    transform: translate3d(-860px, 0, 0);
+  }
 }
 
 /* --- ACT 4: SIDE-VIEW HIGHWAY, TRUCK, PARCEL DROP (53.5–74.5%, smooth eye-level camera settle) --- */
 @keyframes tridentAdHighwayLoop {
-  0%, 53.5% {
+  0%,
+  53.5% {
     opacity: 0;
     transform: translate3d(0, -10px, 0) scale3d(0.985, 0.985, 1);
     animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
@@ -479,44 +706,77 @@
     transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
     animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   }
-  74.5%, 100% {
+  74.5%,
+  100% {
     opacity: 0;
     transform: translate3d(0, 4px, 0) scale3d(1.01, 1.01, 1);
   }
 }
 
 @keyframes tridentAdSkylineDrift {
-  0%, 53.5% { transform: translate3d(0, 0, 0); }
-  74.5%, 100% { transform: translate3d(-58px, 0, 0); }
+  0%,
+  53.5% {
+    transform: translate3d(0, 0, 0);
+  }
+  74.5%,
+  100% {
+    transform: translate3d(-58px, 0, 0);
+  }
 }
 
 @keyframes tridentAdPylonsDrift {
-  0%, 53.5% { transform: translate3d(0, 0, 0); }
-  74.5%, 100% { transform: translate3d(-175px, 0, 0); }
+  0%,
+  53.5% {
+    transform: translate3d(0, 0, 0);
+  }
+  74.5%,
+  100% {
+    transform: translate3d(-175px, 0, 0);
+  }
 }
 
 @keyframes tridentAdBeaconBlink {
-  0%, 42%, 100% { opacity: 0.2; }
-  50%, 66% { opacity: 1; }
+  0%,
+  42%,
+  100% {
+    opacity: 0.2;
+  }
+  50%,
+  66% {
+    opacity: 1;
+  }
 }
 
 @keyframes tridentAdArcDash {
-  from { stroke-dashoffset: 0; }
-  to { stroke-dashoffset: -40; }
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -40;
+  }
 }
 
 @keyframes tridentAdRoadSpeed {
-  from { stroke-dashoffset: 0; }
-  to { stroke-dashoffset: 52; }
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 52;
+  }
 }
 
 @keyframes tridentAdWindMove {
-  from { stroke-dashoffset: 0; }
-  to { stroke-dashoffset: 310; }
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 310;
+  }
 }
 
 @keyframes tridentAdTruckDrive {
-  0%, 53.5% {
+  0%,
+  53.5% {
     transform: translate3d(-470px, 0, 0);
     animation-timing-function: cubic-bezier(0.18, 0.78, 0.36, 1);
   }
@@ -528,55 +788,97 @@
     transform: translate3d(356px, 0, 0);
     animation-timing-function: cubic-bezier(0.42, 0, 0.78, 0.35);
   }
-  74%, 100% {
+  74%,
+  100% {
     transform: translate3d(940px, 0, 0);
   }
 }
 
 @keyframes tridentAdChassisBounce {
-  0% { transform: translate3d(0, 0px, 0); }
-  100% { transform: translate3d(0, -1.05px, 0); }
+  0% {
+    transform: translate3d(0, 0px, 0);
+  }
+  100% {
+    transform: translate3d(0, -1.05px, 0);
+  }
 }
 
 @keyframes tridentAdWheelSpin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes tridentAdExhaust {
-  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.5); }
-  30% { opacity: 0.48; }
-  100% { opacity: 0; transform: translate3d(-20px, -17px, 0) scale(1.9); }
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.5);
+  }
+  30% {
+    opacity: 0.48;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-20px, -17px, 0) scale(1.9);
+  }
 }
 
 @keyframes tridentAdBrakeLight {
-  0%, 58% { opacity: 0.18; }
-  60%, 63.5% { opacity: 0.96; }
-  66%, 100% { opacity: 0.18; }
+  0%,
+  58% {
+    opacity: 0.18;
+  }
+  60%,
+  63.5% {
+    opacity: 0.96;
+  }
+  66%,
+  100% {
+    opacity: 0.18;
+  }
 }
 
 @keyframes tridentAdDoorSwing {
-  0%, 58.5% {
+  0%,
+  58.5% {
     transform: rotate(0deg);
     animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
-  61.8%, 66.5% {
+  61.8%,
+  66.5% {
     transform: rotate(48deg);
     animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   }
-  71%, 100% {
+  71%,
+  100% {
     transform: rotate(8deg);
   }
 }
 
 @keyframes tridentAdParcelWrapLoop {
-  0%, 60.5% { opacity: 1; transform: scale3d(1, 1, 1); }
-  71.5% { opacity: 1; transform: scale3d(1, 1, 1); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
-  75%, 100% { opacity: 0; transform: scale3d(1.03, 1.03, 1); }
+  0%,
+  60.5% {
+    opacity: 1;
+    transform: scale3d(1, 1, 1);
+  }
+  71.5% {
+    opacity: 1;
+    transform: scale3d(1, 1, 1);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  75%,
+  100% {
+    opacity: 0;
+    transform: scale3d(1.03, 1.03, 1);
+  }
 }
 
 @keyframes tridentAdParcelDrop {
-  0%, 60.5% {
+  0%,
+  60.5% {
     opacity: 0;
     transform: translate3d(-26px, -32px, 0) rotate(-3deg) scale3d(0.76, 0.76, 1);
     animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
@@ -606,50 +908,121 @@
     transform: translate3d(0px, 19px, 0) rotate(0deg) scale3d(0.996, 1.004, 1);
     animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
-  73%, 100% {
+  73%,
+  100% {
     opacity: 1;
     transform: translate3d(0px, -14px, 0) rotate(0deg) scale3d(1.08, 1.08, 1);
   }
 }
 
 @keyframes tridentAdParcelShadow {
-  0%, 60.5% { opacity: 0; transform: translate3d(-26px, 0, 0) scale3d(0.42, 0.42, 1); }
-  62% { opacity: 0.25; transform: translate3d(-15px, 0, 0) scale3d(0.56, 0.56, 1); }
-  65.2% { opacity: 0.85; transform: translate3d(0px, 0, 0) scale3d(1.12, 1.06, 1); }
-  66.6% { opacity: 0.42; transform: translate3d(0px, 0, 0) scale3d(0.82, 0.82, 1); }
-  67.9% { opacity: 0.72; transform: translate3d(0px, 0, 0) scale3d(1.02, 1, 1); }
-  70% { opacity: 0.62; transform: translate3d(0px, 0, 0) scale3d(0.98, 0.98, 1); }
-  73%, 100% { opacity: 0; transform: translate3d(0px, 0, 0) scale3d(0.55, 0.55, 1); }
+  0%,
+  60.5% {
+    opacity: 0;
+    transform: translate3d(-26px, 0, 0) scale3d(0.42, 0.42, 1);
+  }
+  62% {
+    opacity: 0.25;
+    transform: translate3d(-15px, 0, 0) scale3d(0.56, 0.56, 1);
+  }
+  65.2% {
+    opacity: 0.85;
+    transform: translate3d(0px, 0, 0) scale3d(1.12, 1.06, 1);
+  }
+  66.6% {
+    opacity: 0.42;
+    transform: translate3d(0px, 0, 0) scale3d(0.82, 0.82, 1);
+  }
+  67.9% {
+    opacity: 0.72;
+    transform: translate3d(0px, 0, 0) scale3d(1.02, 1, 1);
+  }
+  70% {
+    opacity: 0.62;
+    transform: translate3d(0px, 0, 0) scale3d(0.98, 0.98, 1);
+  }
+  73%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0px, 0, 0) scale3d(0.55, 0.55, 1);
+  }
 }
 
 @keyframes tridentAdLaserSweep {
-  0%, 68.2% { opacity: 0; transform: translate3d(0, -18px, 0); }
-  69.4% { opacity: 0.95; transform: translate3d(0, -8px, 0); }
-  71.2% { opacity: 0.85; transform: translate3d(0, 68px, 0); }
-  72.5%, 100% { opacity: 0; transform: translate3d(0, 78px, 0); }
+  0%,
+  68.2% {
+    opacity: 0;
+    transform: translate3d(0, -18px, 0);
+  }
+  69.4% {
+    opacity: 0.95;
+    transform: translate3d(0, -8px, 0);
+  }
+  71.2% {
+    opacity: 0.85;
+    transform: translate3d(0, 68px, 0);
+  }
+  72.5%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 78px, 0);
+  }
 }
 
 @keyframes tridentAdScanRing {
-  0%, 68% { opacity: 0; transform: scale3d(0.58, 0.58, 1); }
-  69.8% { opacity: 0.78; transform: scale3d(1, 1, 1); }
-  72.5%, 100% { opacity: 0; transform: scale3d(1.44, 1.44, 1); }
+  0%,
+  68% {
+    opacity: 0;
+    transform: scale3d(0.58, 0.58, 1);
+  }
+  69.8% {
+    opacity: 0.78;
+    transform: scale3d(1, 1, 1);
+  }
+  72.5%,
+  100% {
+    opacity: 0;
+    transform: scale3d(1.44, 1.44, 1);
+  }
 }
 
 @keyframes tridentAdScanRing2 {
-  0%, 68.8% { opacity: 0; transform: scale3d(0.65, 0.65, 1); }
-  70.5% { opacity: 0.48; transform: scale3d(1, 1, 1); }
-  73.2%, 100% { opacity: 0; transform: scale3d(1.38, 1.38, 1); }
+  0%,
+  68.8% {
+    opacity: 0;
+    transform: scale3d(0.65, 0.65, 1);
+  }
+  70.5% {
+    opacity: 0.48;
+    transform: scale3d(1, 1, 1);
+  }
+  73.2%,
+  100% {
+    opacity: 0;
+    transform: scale3d(1.38, 1.38, 1);
+  }
 }
 
 @keyframes tridentAdSparkBurst {
-  0%, 64.9% { opacity: 0; transform: scale(0.45); }
-  65.8% { opacity: 0.92; }
-  67.8%, 100% { opacity: 0; transform: scale(1.55); }
+  0%,
+  64.9% {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  65.8% {
+    opacity: 0.92;
+  }
+  67.8%,
+  100% {
+    opacity: 0;
+    transform: scale(1.55);
+  }
 }
 
 /* --- ACT 5: TRIDENT KINETIC LOGO HERO REVEAL (71.5–100%, seamless loop reset) --- */
 @keyframes tridentAdLogoLoop {
-  0%, 71.5% {
+  0%,
+  71.5% {
     opacity: 0;
     transform: translate3d(0, 4px, 0) scale3d(0.96, 0.96, 1);
     animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
@@ -676,63 +1049,153 @@
 }
 
 @keyframes tridentAdAuraLoop {
-  0%, 72% { opacity: 0; transform: scale(0.86); }
-  79% { opacity: 0.92; transform: scale(1.04); }
-  88% { opacity: 0.65; transform: scale(0.97); }
-  94% { opacity: 0.8; transform: scale(1.02); }
-  98%, 100% { opacity: 0; transform: scale(0.9); }
+  0%,
+  72% {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  79% {
+    opacity: 0.92;
+    transform: scale(1.04);
+  }
+  88% {
+    opacity: 0.65;
+    transform: scale(0.97);
+  }
+  94% {
+    opacity: 0.8;
+    transform: scale(1.02);
+  }
+  98%,
+  100% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
 }
 
 @keyframes tridentAdArmLeft {
-  0%, 74.5% { transform: translate(6px, 0); }
-  79.5%, 97% { transform: translate(0, 0); }
-  100% { transform: translate(6px, 0); }
+  0%,
+  74.5% {
+    transform: translate(6px, 0);
+  }
+  79.5%,
+  97% {
+    transform: translate(0, 0);
+  }
+  100% {
+    transform: translate(6px, 0);
+  }
 }
 
 @keyframes tridentAdArmRight {
-  0%, 74.5% { transform: translate(-6px, 0); }
-  79.5%, 97% { transform: translate(0, 0); }
-  100% { transform: translate(-6px, 0); }
+  0%,
+  74.5% {
+    transform: translate(-6px, 0);
+  }
+  79.5%,
+  97% {
+    transform: translate(0, 0);
+  }
+  100% {
+    transform: translate(-6px, 0);
+  }
 }
 
 @keyframes tridentAdWireframe {
-  0%, 74% { opacity: 0.92; }
-  79%, 97% { opacity: 0.22; }
-  100% { opacity: 0.92; }
+  0%,
+  74% {
+    opacity: 0.92;
+  }
+  79%,
+  97% {
+    opacity: 0.22;
+  }
+  100% {
+    opacity: 0.92;
+  }
 }
 
 @keyframes tridentAdArrowPierce {
-  0%, 74% {
+  0%,
+  74% {
     transform: translateY(190px);
     opacity: 0;
     animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
   }
-  76% { opacity: 1; }
-  80%, 94% { transform: translateY(0px); opacity: 1; }
-  98%, 100% { transform: translateY(-14px); opacity: 0; }
+  76% {
+    opacity: 1;
+  }
+  80%,
+  94% {
+    transform: translateY(0px);
+    opacity: 1;
+  }
+  98%,
+  100% {
+    transform: translateY(-14px);
+    opacity: 0;
+  }
 }
 
 @keyframes tridentAdRipple {
-  0%, 75.8% { transform: scale(0.32); opacity: 0; }
-  78% { opacity: 0.55; }
-  83%, 100% { transform: scale(1.82); opacity: 0; }
+  0%,
+  75.8% {
+    transform: scale(0.32);
+    opacity: 0;
+  }
+  78% {
+    opacity: 0.55;
+  }
+  83%,
+  100% {
+    transform: scale(1.82);
+    opacity: 0;
+  }
 }
 
 @keyframes tridentAdRipple2 {
-  0%, 76.8% { transform: scale(0.38); opacity: 0; }
-  79.2% { opacity: 0.28; }
-  84.5%, 100% { transform: scale(2.1); opacity: 0; }
+  0%,
+  76.8% {
+    transform: scale(0.38);
+    opacity: 0;
+  }
+  79.2% {
+    opacity: 0.28;
+  }
+  84.5%,
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
 }
 
 @keyframes tridentAdTextReveal {
-  0%, 77.5% { opacity: 0; transform: translateY(10px); }
-  81.5%, 94% { opacity: 1; transform: translateY(0); }
-  98%, 100% { opacity: 0; transform: translateY(-5px); }
+  0%,
+  77.5% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  81.5%,
+  94% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  98%,
+  100% {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
 }
 
 @keyframes tridentAdWordmarkShimmer {
-  0%, 82% { background-position: 140% 50%; }
-  90%, 100% { background-position: -40% 50%; }
+  0%,
+  82% {
+    background-position: 140% 50%;
+  }
+  90%,
+  100% {
+    background-position: -40% 50%;
+  }
 }
 
 /* --- CLASS BINDINGS (22s MASTER CLOCK) --- */
