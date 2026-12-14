@@ -1781,20 +1781,9 @@ export function LoginSupplyChainMotion({
           width="206"
           viewBox="0 0 220 260"
           fill="none"
-          className="overflow-visible text-[#002B5B] dark:text-white transition-colors duration-300"
+          className="overflow-visible text-[#002B5B] dark:text-white transition-colors duration-300 drop-shadow-[0_10px_14px_rgba(2,6,23,0.16)] dark:drop-shadow-[0_10px_16px_rgba(0,0,0,0.45)]"
           aria-hidden="true"
         >
-          <defs>
-            <filter id="tridentLogoDepth" x="-15%" y="-10%" width="130%" height="125%">
-              <feDropShadow
-                dx="0"
-                dy="8"
-                stdDeviation="6"
-                floodColor="#020617"
-                floodOpacity="0.16"
-              />
-            </filter>
-          </defs>
           <circle
             className="trident-ad-ripple"
             cx="110"
@@ -1862,23 +1851,21 @@ export function LoginSupplyChainMotion({
             />
           </g>
 
-          <g filter="url(#tridentLogoDepth)">
-            <path
-              className="trident-ad-arm-left"
-              d="M88 214 L34 182 V60 L54 80 V171 L88 191 V214 Z"
-              fill="currentColor"
-            />
-            <path
-              className="trident-ad-arm-right"
-              d="M132 214 L186 182 V60 L166 80 V171 L132 191 V214 Z"
-              fill="currentColor"
-            />
-            <path
-              className="trident-ad-arrow"
-              d="M110 10 L138 76.7 L120 66 V248 H100 V66 L82 76.7 L110 10 Z"
-              fill="currentColor"
-            />
-          </g>
+          <path
+            className="trident-ad-arm-left"
+            d="M88 214 L34 182 V60 L54 80 V171 L88 191 V214 Z"
+            fill="currentColor"
+          />
+          <path
+            className="trident-ad-arm-right"
+            d="M132 214 L186 182 V60 L166 80 V171 L132 191 V214 Z"
+            fill="currentColor"
+          />
+          <path
+            className="trident-ad-arrow"
+            d="M110 10 L138 76.7 L120 66 V248 H100 V66 L82 76.7 L110 10 Z"
+            fill="currentColor"
+          />
         </svg>
 
         <div className="trident-ad-brand-text mt-6 text-center">
