@@ -133,16 +133,13 @@ jobs:
           temporaryPublicStorage: true
 
   # ============================================================================
-  # JOB 3: CONTINUOUS DEPLOYMENT (Inject Prod Env & Deploy on merge to main)
+  # JOB 3: BUILD GITHUB PAGES ARTIFACT (Production SPA Bundle on main)
   # ============================================================================
-  deploy:
-    name: 3. CD - Production Build & Deploy
+  build-pages:
+    name: 3. Build GitHub Pages Artifact (Production)
     needs: [ci, e2e-and-audit]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
       - name: Checkout Frontend Repository
@@ -161,8 +158,6 @@ jobs:
       - name: Configure GitHub Pages
         id: pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
 
       - name: Build Production Bundle with Production Backend URL
         env:
@@ -177,8 +172,24 @@ jobs:
       - name: Upload GitHub Pages Artifact
         uses: actions/upload-pages-artifact@v3
         with:
+          name: github-pages
           path: dist
 
+  # ============================================================================
+  # JOB 4: CONTINUOUS DEPLOYMENT (Separate job so GitHub Artifacts API indexes github-pages)
+  # ============================================================================
+  deploy:
+    name: 4. CD - Deploy to GitHub Pages (Production)
+    needs: [build-pages]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages
