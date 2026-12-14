@@ -70,6 +70,10 @@ export interface DashboardSummaryResponse {
   reportingCurrency: ReportingCurrency;
   fxSource: string;
   fxAsOfDate: string;
+  fxLive?: boolean;
+  fxStale?: boolean;
+  fxFetchedAt?: string;
+  supportedCurrencies?: string[];
   fxRates: Record<string, number>;
   fromDate: string;
   toDate: string;

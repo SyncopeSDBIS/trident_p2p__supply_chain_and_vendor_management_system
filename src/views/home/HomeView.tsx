@@ -7,7 +7,7 @@ import { StatusBadge } from "@/components/domain/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { authService } from "@/services/authService";
 import { comandaService } from "@/services/comandaService";
-import { fxService, convertToBaseCurrency } from "@/services/fxService";
+import { useCurrency } from "@/context/CurrencyContext";
 import { facturaService } from "@/services/facturaService";
 import { calitateService } from "@/services/calitateService";
 import {
@@ -90,12 +90,7 @@ export function HomeView() {
     enabled: canInspections,
   });
 
-  const { data: fxRates } = useQuery({
-    queryKey: ["fx-rates", "RON"],
-    queryFn: () => fxService.getRates("RON"),
-    staleTime: 600000,
-    enabled: canOrders,
-  });
+  const { reportingCurrency, fxSnapshot: fxRates, isLoadingFx, convertToReporting } = useCurrency();
 
   const pendingOrders = comenzi.filter(
     (c) => c.stareComanda === "Solicitat" || (c as { stare?: string }).stare === "Solicitat"
@@ -106,18 +101,30 @@ export function HomeView() {
   const openNcrs = ncrs.filter(
     (n) => n.stareNcr !== "Inchis" && (n as { stare?: string }).stare !== "INCHIS"
   );
-  const totalCommitted = comenzi.reduce(
-    (acc, c) => acc + convertToBaseCurrency(c.valoareTotalaEstimata, c.moneda, fxRates),
-    0
+  const hasAllRates = comenzi.every(
+    (c) => convertToReporting(c.valoareTotalaEstimata, c.moneda) !== null
   );
+  const totalCommitted = hasAllRates
+    ? comenzi.reduce(
+        (acc, c) => acc + (convertToReporting(c.valoareTotalaEstimata, c.moneda) ?? 0),
+        0
+      )
+    : null;
 
   const kpis = [
     ...(canOrders
       ? [
           {
             label: "Committed PO Volume",
-            value: formatCurrency(totalCommitted, fxRates?.baseCurrency || "RON"),
-            subtext: `${comenzi.length} orders · FX normalized`,
+            value:
+              totalCommitted !== null
+                ? formatCurrency(totalCommitted, reportingCurrency)
+                : isLoadingFx
+                  ? "Loading FX..."
+                  : "FX Unavailable",
+            subtext: fxRates
+              ? `${comenzi.length} orders · ${fxRates.source} (${fxRates.asOfDate})`
+              : `${comenzi.length} orders · awaiting FX rates`,
           },
           {
             label: "Pending Approvals",

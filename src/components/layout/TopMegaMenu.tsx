@@ -29,6 +29,7 @@ import {
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { DynamicBreadcrumbs } from "./DynamicBreadcrumbs";
 import { SystemHealthBadge } from "./SystemHealthBadge";
+import { CurrencySelectorButton } from "./CurrencySelectorButton";
 import { useUiStore } from "@/store/useUiStore";
 import { useBreadcrumbContext } from "@/context/BreadcrumbContext";
 import { authService } from "@/services/authService";
@@ -495,6 +496,8 @@ export function TopMegaMenu() {
               <PanelLeft className="h-3 w-3 text-[#002B5B] dark:text-[#38BDF8]" strokeWidth={1.5} />
               <span className="hidden sm:inline">Sidebar</span>
             </button>
+
+            <CurrencySelectorButton />
 
             <button
               type="button"

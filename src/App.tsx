@@ -6,6 +6,7 @@ import { queryClient } from "@/lib/queryClient";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { TabProvider } from "@/context/TabContext";
 import { BreadcrumbProvider } from "@/context/BreadcrumbContext";
+import { CurrencyProvider } from "@/context/CurrencyContext";
 import { useUiStore } from "@/store/useUiStore";
 
 export default function App() {
@@ -19,9 +20,11 @@ export default function App() {
     <ErrorBoundary fallbackTitle="ERP Application Runtime Error">
       <QueryClientProvider client={queryClient}>
         <TabProvider>
-          <BreadcrumbProvider>
-            <RouterProvider router={router} />
-          </BreadcrumbProvider>
+          <CurrencyProvider>
+            <BreadcrumbProvider>
+              <RouterProvider router={router} />
+            </BreadcrumbProvider>
+          </CurrencyProvider>
         </TabProvider>
       </QueryClientProvider>
     </ErrorBoundary>

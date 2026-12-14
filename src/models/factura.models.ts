@@ -115,7 +115,14 @@ export const inregistreazaFacturaSchema = z.object({
   dataScadenta: z.string().min(10, "Due date is required"),
   comandaId: z.string().uuid("Invalid purchase order ID"),
   furnizorId: z.string().uuid("Invalid vendor ID"),
-  moneda: z.enum(["EUR", "RON", "USD"]),
+  moneda: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(
+      /^[A-Z]{3}$/,
+      "Currency must be a valid 3-letter ISO-4217 code (e.g. RON, EUR, USD, GBP)"
+    ),
   materialCod: z.string().min(1, "Material SKU is required"),
   cantitate: z.number().positive("Quantity must be greater than zero"),
   unitate: z.string().min(1, "Unit of measure is required"),

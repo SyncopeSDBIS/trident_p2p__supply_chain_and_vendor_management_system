@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { DynamicBreadcrumbs } from "./DynamicBreadcrumbs";
 import { SystemHealthBadge } from "./SystemHealthBadge";
+import { CurrencySelectorButton } from "./CurrencySelectorButton";
 
 function getMonogram(username: string): string {
   const clean = username.trim().replace(/[^a-zA-Z0-9 ]/g, "");
@@ -119,6 +120,9 @@ export function TopBar() {
             <LayoutGrid className="h-3 w-3 text-[#002B5B] dark:text-[#38BDF8]" strokeWidth={1.5} />
             <span>Mega</span>
           </button>
+
+          {/* Live BNR/ECB Reporting Currency Switcher */}
+          <CurrencySelectorButton />
 
           {/* Density Toggle */}
           <button

@@ -14,6 +14,7 @@ import { formatCurrency } from "@/lib/utils";
 import { Plus, Trash2, ArrowLeft, CheckCircle2 } from "lucide-react";
 import { ProblemDetail } from "@/models/problem-detail.models";
 import { useTabManager } from "@/hooks/useTabManager";
+import { useCurrency } from "@/context/CurrencyContext";
 
 const EMPTY_LINE = {
   materialCod: "",
@@ -26,6 +27,8 @@ const EMPTY_LINE = {
 export function ComandaCreateView() {
   const navigate = useNavigate();
   const { setHasUnsavedChanges } = useTabManager();
+  const { reportingCurrency, supportedCurrencies, convertToReporting, convertBetween } =
+    useCurrency();
   const [errorProblem, setErrorProblem] = useState<ProblemDetail | null>(null);
 
   const { data: furnizori = [], isLoading: isLoadingFurnizori } = useQuery({
@@ -89,10 +92,24 @@ export function ComandaCreateView() {
   });
 
   const watchLinii = watch("linii") || [];
-  const totalValoare = watchLinii.reduce(
-    (acc, l) => acc + (Number(l.cantitate) || 0) * (Number(l.pretUnitar) || 0),
-    0
+  const uniqueCurrencies = Array.from(
+    new Set(watchLinii.map((l) => (l.moneda || "RON").trim().toUpperCase()))
   );
+  const isMixedCurrency = uniqueCurrencies.length > 1;
+  const displayCurrency = isMixedCurrency ? reportingCurrency : uniqueCurrencies[0] || "RON";
+
+  const totalValoare = watchLinii.reduce((acc, l) => {
+    const raw = (Number(l.cantitate) || 0) * (Number(l.pretUnitar) || 0);
+    if (!isMixedCurrency) return acc + raw;
+    const converted = convertToReporting(raw, l.moneda || "RON");
+    return acc + (converted ?? raw);
+  }, 0);
+
+  const totalInRon = watchLinii.reduce((acc, l) => {
+    const raw = (Number(l.cantitate) || 0) * (Number(l.pretUnitar) || 0);
+    const inRon = convertBetween(raw, l.moneda || "RON", "RON");
+    return acc + (inRon ?? raw);
+  }, 0);
 
   const queryClient = useQueryClient();
   const createMutation = useMutation({
@@ -113,7 +130,7 @@ export function ComandaCreateView() {
 
   // Keyboard navigation across line-item grid cells (Enter moves forward or appends row)
   const handleCellKeyDown = (
-    e: React.KeyboardEvent<HTMLInputElement>,
+    e: React.KeyboardEvent<HTMLInputElement | HTMLSelectElement>,
     isLastCol: boolean,
     isLastRow: boolean
   ) => {
@@ -345,11 +362,17 @@ export function ComandaCreateView() {
                         />
                       </td>
                       <td className="px-2 py-1">
-                        <Input
+                        <select
                           {...register(`linii.${idx}.moneda` as const)}
                           onKeyDown={(e) => handleCellKeyDown(e, true, isLastRow)}
-                          className="h-7 text-xs font-mono uppercase"
-                        />
+                          className="flex h-7 w-full rounded-[4px] border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#111113] text-slate-900 dark:text-zinc-100 px-1.5 text-xs font-mono uppercase"
+                        >
+                          {supportedCurrencies.slice(0, 8).map((code) => (
+                            <option key={code} value={code}>
+                              {code}
+                            </option>
+                          ))}
+                        </select>
                       </td>
                       <td className="px-2.5 py-1.5 text-right font-semibold text-slate-900 dark:text-zinc-100">
                         {formatCurrency(subtotal, watchLinii[idx]?.moneda || "RON")}
@@ -376,16 +399,18 @@ export function ComandaCreateView() {
           {/* Real-Time Totals Footer */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3 py-2.5 bg-[#F8FAFC] dark:bg-[#18181B] border-t border-slate-200 dark:border-zinc-800 text-xs">
             <span className="text-[11px] font-mono text-slate-500 dark:text-zinc-400">
-              {totalValoare > 50000
-                ? "Approval Authority: System Administrator (> 50,000 RON)"
-                : "Approval Authority: Procurement Officer or Admin (<= 50,000 RON)"}
+              {totalInRon > 50000
+                ? "Approval Authority: System Administrator (> 50,000 RON FX equiv.)"
+                : "Approval Authority: Procurement Officer or Admin (<= 50,000 RON FX equiv.)"}
             </span>
             <div className="flex items-baseline gap-3">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
-                Estimated Total:
+                {isMixedCurrency
+                  ? `Estimated Total (${reportingCurrency} FX):`
+                  : "Estimated Total:"}
               </span>
               <span className="text-base font-bold text-slate-900 dark:text-zinc-100 tabular-nums">
-                {formatCurrency(totalValoare, watchLinii[0]?.moneda || "RON")}
+                {formatCurrency(totalValoare, displayCurrency)}
               </span>
             </div>
           </div>

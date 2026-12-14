@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ordinPlataService } from "@/services/ordinPlataService";
 import { facturaService } from "@/services/facturaService";
-import { fxService, convertToBaseCurrency } from "@/services/fxService";
+import { useCurrency } from "@/context/CurrencyContext";
 import {
   getPublishableKeyInfo,
   STRIPE_TEST_CARDS,
@@ -141,12 +141,12 @@ export function OrdinPlataListView() {
     },
   });
 
-  const { data: fxRates } = useQuery({
-    queryKey: ["fx-rates", "RON"],
-    queryFn: () => fxService.getRates("RON"),
-    enabled: !!inspectedOrdin,
-    staleTime: 600000,
-  });
+  const {
+    reportingCurrency,
+    fxSnapshot: fxRates,
+    supportedCurrencies,
+    convertToReporting,
+  } = useCurrency();
 
   const orderIdParam = searchParams.get("orderId");
   const statusParam = searchParams.get("status");
@@ -657,9 +657,9 @@ export function OrdinPlataListView() {
 
             const linkedInvoice = facturi.find((f) => f.id === inspectedOrdin.facturaId);
             const nativeCurrency = (inspectedOrdin.moneda || "RON").toUpperCase();
-            const ronEquivalent =
-              nativeCurrency !== "RON" && fxRates
-                ? convertToBaseCurrency(inspectedOrdin.suma, nativeCurrency, fxRates)
+            const reportingEquivalent =
+              nativeCurrency !== reportingCurrency
+                ? convertToReporting(inspectedOrdin.suma, nativeCurrency)
                 : null;
 
             return (
@@ -678,11 +678,18 @@ export function OrdinPlataListView() {
                       {formatCurrency(inspectedOrdin.suma, nativeCurrency)}
                     </span>
                   </div>
-                  {ronEquivalent !== null && (
+                  {reportingEquivalent !== null && (
                     <div className="flex justify-between px-3 py-2">
-                      <span className="text-slate-500 dark:text-zinc-400">FX Equivalent (RON)</span>
+                      <span className="text-slate-500 dark:text-zinc-400">
+                        FX Equivalent ({reportingCurrency})
+                      </span>
                       <span className="font-mono tabular-nums text-slate-700 dark:text-zinc-300">
-                        ≈ {formatCurrency(ronEquivalent, "RON")}
+                        ≈ {formatCurrency(reportingEquivalent, reportingCurrency)}
+                        {fxRates && (
+                          <span className="ml-1.5 text-[10px] text-slate-400 dark:text-zinc-500">
+                            ({fxRates.source})
+                          </span>
+                        )}
                       </span>
                     </div>
                   )}
@@ -873,9 +880,11 @@ export function OrdinPlataListView() {
                 onChange={(e) => setNewCurrency(e.target.value)}
                 className="flex h-8 w-full rounded-[4px] border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#111113] text-slate-900 dark:text-zinc-100 px-2 text-xs font-mono"
               >
-                <option value="RON">RON</option>
-                <option value="EUR">EUR</option>
-                <option value="USD">USD</option>
+                {supportedCurrencies.slice(0, 8).map((code) => (
+                  <option key={code} value={code}>
+                    {code}
+                  </option>
+                ))}
               </select>
             </div>
           </div>

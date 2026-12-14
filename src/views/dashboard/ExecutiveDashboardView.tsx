@@ -7,7 +7,8 @@ import {
   dashboardService,
   TimeSeriesPoint,
 } from "@/services/dashboardService";
-import { ReportingCurrency } from "@/services/fxService";
+import { DEFAULT_CURRENCIES, ReportingCurrency } from "@/services/fxService";
+import { useCurrency } from "@/context/CurrencyContext";
 import { authService } from "@/services/authService";
 import { canPerformAction, isAdminRole } from "@/lib/rbac";
 import { useTabManager } from "@/hooks/useTabManager";
@@ -44,17 +45,19 @@ const RANGE_OPTIONS: Array<{ value: DashboardRange; label: string }> = [
   { value: "12m", label: "12 Months" },
 ];
 
-const CURRENCY_OPTIONS: ReportingCurrency[] = ["RON", "EUR", "USD"];
+const CURRENCY_OPTIONS: ReportingCurrency[] = DEFAULT_CURRENCIES;
 
 function parseRange(raw: string | null): DashboardRange {
   if (raw === "7d" || raw === "30d" || raw === "12m") return raw;
   return "30d";
 }
 
-function parseCurrency(raw: string | null): ReportingCurrency {
+function parseCurrency(raw: string | null, fallback: ReportingCurrency = "RON"): ReportingCurrency {
   const upper = (raw || "").toUpperCase();
-  if (upper === "EUR" || upper === "USD" || upper === "RON") return upper;
-  return "RON";
+  if (DEFAULT_CURRENCIES.includes(upper as ReportingCurrency)) {
+    return upper as ReportingCurrency;
+  }
+  return fallback;
 }
 
 function formatDelta(pct: number): { text: string; positive: boolean; neutral: boolean } {
@@ -332,8 +335,10 @@ export function ExecutiveDashboardView() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [selectedActivity, setSelectedActivity] = useState<ActivityEventItem | null>(null);
   const [copiedRaw, setCopiedRaw] = useState(false);
+  const { reportingCurrency: globalCurrency, setReportingCurrency: setGlobalCurrency } =
+    useCurrency();
   const range = parseRange(searchParams.get("range"));
-  const currency = parseCurrency(searchParams.get("currency"));
+  const currency = parseCurrency(searchParams.get("currency"), globalCurrency);
 
   const currentRole = authService.getCurrentRole();
   const isAdmin = isAdminRole(currentRole);
@@ -354,6 +359,7 @@ export function ExecutiveDashboardView() {
   };
 
   const handleCurrencyChange = (next: ReportingCurrency) => {
+    setGlobalCurrency(next);
     setSearchParams({ range, currency: next }, { replace: true });
   };
 
@@ -363,10 +369,11 @@ export function ExecutiveDashboardView() {
     const parts = Object.entries(data.fxRates)
       .filter(
         ([code]) =>
-          code !== reportingCurrency && (code === "EUR" || code === "USD" || code === "RON")
+          code !== reportingCurrency &&
+          (code === "EUR" || code === "USD" || code === "RON" || code === "GBP")
       )
-      .slice(0, 2)
-      .map(([code, rate]) => `1 ${code} = ${Number(rate).toFixed(2)} ${reportingCurrency}`);
+      .slice(0, 3)
+      .map(([code, rate]) => `1 ${code} = ${Number(rate).toFixed(4)} ${reportingCurrency}`);
     return parts.length > 0 ? parts.join(" · ") : null;
   }, [data?.fxRates, reportingCurrency]);
 

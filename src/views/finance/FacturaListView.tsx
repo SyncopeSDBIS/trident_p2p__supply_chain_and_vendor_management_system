@@ -26,11 +26,13 @@ import { useUiStore } from "@/store/useUiStore";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ProblemDetail } from "@/models/problem-detail.models";
+import { useCurrency } from "@/context/CurrencyContext";
 
 export function FacturaListView() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const pushToast = useUiStore((s) => s.pushToast);
+  const { supportedCurrencies } = useCurrency();
   const currentRole = authService.getCurrentRole();
   const canCreateInvoice = canPerformAction(currentRole, "invoice:create");
   const canReadOrders = canAccessModule(currentRole, "procurement_orders");
@@ -630,9 +632,11 @@ export function FacturaListView() {
                   {...register("moneda")}
                   className="flex h-8 w-full rounded-[4px] border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#111113] text-slate-900 dark:text-zinc-100 px-2 py-1 text-xs font-mono"
                 >
-                  <option value="RON">RON</option>
-                  <option value="EUR">EUR</option>
-                  <option value="USD">USD</option>
+                  {supportedCurrencies.slice(0, 8).map((code) => (
+                    <option key={code} value={code}>
+                      {code}
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>

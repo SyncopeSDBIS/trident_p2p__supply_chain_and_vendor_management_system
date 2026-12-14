@@ -16,11 +16,13 @@ import { useUiStore } from "@/store/useUiStore";
 import { formatCurrency, formatDate, formatDisplayId } from "@/lib/utils";
 import { ColumnDef } from "@tanstack/react-table";
 import { Plus, Check, ExternalLink, Pencil, Ban } from "lucide-react";
+import { useCurrency } from "@/context/CurrencyContext";
 
 export function FurnizorListView() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const pushToast = useUiStore((s) => s.pushToast);
+  const { supportedCurrencies } = useCurrency();
   const currentRole = authService.getCurrentRole();
   const canManageSuppliers = canPerformAction(currentRole, "supplier:manage");
   const canReadOrders = canAccessModule(currentRole, "procurement_orders");
@@ -326,9 +328,11 @@ export function FurnizorListView() {
                         onChange={(e) => setEditMoneda(e.target.value)}
                         className="flex h-7 w-full rounded-[4px] border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#111113] text-slate-900 dark:text-zinc-100 px-2 text-xs font-mono"
                       >
-                        <option value="RON">RON</option>
-                        <option value="EUR">EUR</option>
-                        <option value="USD">USD</option>
+                        {supportedCurrencies.slice(0, 8).map((code) => (
+                          <option key={code} value={code}>
+                            {code}
+                          </option>
+                        ))}
                       </select>
                     </div>
                     <div className="flex items-center justify-end gap-1.5 pt-1">
@@ -538,9 +542,11 @@ export function FurnizorListView() {
               onChange={(e) => setMoneda(e.target.value)}
               className="flex h-8 w-full rounded-[4px] border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#111113] text-slate-900 dark:text-zinc-100 px-2.5 py-1 text-xs font-mono"
             >
-              <option value="RON">RON</option>
-              <option value="EUR">EUR</option>
-              <option value="USD">USD</option>
+              {supportedCurrencies.slice(0, 8).map((code) => (
+                <option key={code} value={code}>
+                  {code}
+                </option>
+              ))}
             </select>
           </div>
 
