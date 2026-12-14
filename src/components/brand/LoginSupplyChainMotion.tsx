@@ -65,6 +65,31 @@ export function LoginSupplyChainMotion({
             <stop offset="0%" stopColor="var(--ad-cab-top)" />
             <stop offset="100%" stopColor="var(--ad-cab-bottom)" />
           </linearGradient>
+          <linearGradient id="act1SkinGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="var(--ad-box-top)" />
+            <stop offset="100%" stopColor="var(--ad-box-left)" />
+          </linearGradient>
+          <linearGradient id="act1AluminumGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="var(--ad-box-left)" />
+            <stop offset="100%" stopColor="var(--ad-box-right)" />
+          </linearGradient>
+          <linearGradient id="act1CardSheen" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.14" />
+            <stop offset="45%" stopColor="#FFFFFF" stopOpacity="0.02" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+          </linearGradient>
+          <filter id="act1CardShadow" x="-15%" y="-15%" width="130%" height="140%">
+            <feDropShadow
+              dx="0"
+              dy="10"
+              stdDeviation="9"
+              floodColor="#020617"
+              floodOpacity="0.16"
+            />
+          </filter>
+          <filter id="act1ContactBlur" x="-10%" y="-60%" width="120%" height="220%">
+            <feGaussianBlur stdDeviation="2.5" />
+          </filter>
         </defs>
 
         {/* Subtle architectural window frame & daylight shaft */}
@@ -169,22 +194,31 @@ export function LoginSupplyChainMotion({
             rx="7"
             fill="var(--ad-box-left)"
             stroke="var(--ad-trailer-border)"
-            strokeWidth="1.5"
+            strokeWidth="1.2"
           />
           <circle
             cx="308"
             cy="248"
             r="24"
-            fill="var(--ad-box-top)"
+            fill="url(#act1SkinGrad)"
             stroke="var(--ad-trailer-border)"
-            strokeWidth="1.8"
+            strokeWidth="1.35"
+          />
+          {/* Subtle top-left rim light on head */}
+          <path
+            d="M292 238 C296 230 306 226 316 228"
+            stroke="#FFFFFF"
+            strokeWidth="1.2"
+            strokeLinecap="round"
+            opacity="0.35"
+            fill="none"
           />
           {/* Expressive subtle eye & calm focused smile */}
-          <circle cx="321" cy="247" r="2" fill="var(--ad-chassis)" />
+          <circle cx="321" cy="247" r="1.9" fill="var(--ad-chassis)" />
           <path
             d="M317 258 Q322 260 326 257"
             stroke="var(--ad-trailer-border)"
-            strokeWidth="1.4"
+            strokeWidth="1.25"
             strokeLinecap="round"
             fill="none"
           />
@@ -193,16 +227,16 @@ export function LoginSupplyChainMotion({
             d="M284 250 C282 230 294 218 313 220 C327 221 334 230 333 241 C324 235 312 234 299 238 C293 240 289 245 289 252 C286 252 284 251 284 250 Z"
             fill="var(--ad-chassis)"
             stroke="var(--ad-trailer-border)"
-            strokeWidth="1.2"
+            strokeWidth="1"
           />
 
           {/* Articulated Forearm + Cuff + Hand reaching smoothly onto Laptop */}
           <g className="trident-act1-arm">
             <path
               d="M312 342 L354 398 L404 416 C409 418 411 424 408 428 C405 432 398 433 392 431 L336 413 L294 356 Z"
-              fill="var(--ad-cab-bottom)"
+              fill="url(#tridentBlazerGrad)"
               stroke="var(--ad-trailer-border)"
-              strokeWidth="1.6"
+              strokeWidth="1.25"
               strokeLinejoin="round"
             />
             {/* Shirt cuff detail */}
@@ -213,41 +247,59 @@ export function LoginSupplyChainMotion({
               cy="424"
               rx="8.5"
               ry="6"
-              fill="var(--ad-box-top)"
+              fill="url(#act1SkinGrad)"
               stroke="var(--ad-trailer-border)"
-              strokeWidth="1.5"
+              strokeWidth="1.2"
             />
           </g>
         </g>
 
         {/* Precision-Contoured Laptop */}
         <g transform="translate(396, 342)">
-          {/* Soft shadow under laptop */}
-          <ellipse cx="78" cy="92" rx="82" ry="4" fill="var(--ad-truck-shadow)" opacity="0.55" />
-          {/* Aluminum chassis base */}
+          {/* Soft blurred contact shadow under laptop */}
+          <ellipse
+            cx="78"
+            cy="92"
+            rx="84"
+            ry="4.5"
+            fill="var(--ad-truck-shadow)"
+            opacity="0.55"
+            filter="url(#act1ContactBlur)"
+          />
+          {/* Brushed aluminum chassis base */}
           <path
             d="M4 82 H150 L158 90 H-4 Z"
-            fill="var(--ad-box-right)"
+            fill="url(#act1AluminumGrad)"
             stroke="var(--ad-trailer-border)"
-            strokeWidth="1.6"
+            strokeWidth="1.3"
             strokeLinejoin="round"
+          />
+          {/* Top metallic bevel highlight */}
+          <line
+            x1="6"
+            y1="83.2"
+            x2="148"
+            y2="83.2"
+            stroke="#FFFFFF"
+            strokeWidth="0.9"
+            opacity="0.5"
           />
           {/* Keyboard deck line */}
           <line
             x1="16"
-            y1="85"
+            y1="85.5"
             x2="112"
-            y2="85"
+            y2="85.5"
             stroke="var(--ad-trailer-border)"
-            strokeWidth="1.2"
-            opacity="0.5"
+            strokeWidth="1.1"
+            opacity="0.45"
           />
           {/* Angled Lid */}
           <path
             d="M110 82 L142 6 C144 2 147 0 151 0 H158 L126 82 Z"
             fill="var(--ad-chassis)"
             stroke="var(--ad-trailer-border)"
-            strokeWidth="1.5"
+            strokeWidth="1.3"
             strokeLinejoin="round"
           />
           {/* Glowing screen edge */}
@@ -257,17 +309,7 @@ export function LoginSupplyChainMotion({
         </g>
 
         {/* Crisp Floating ERP Order Dispatch Card */}
-        <g className="trident-act1-order-card">
-          {/* Card shadow */}
-          <rect
-            x="410"
-            y="168"
-            width="214"
-            height="134"
-            rx="10"
-            fill="var(--ad-truck-shadow)"
-            opacity="0.35"
-          />
+        <g className="trident-act1-order-card" filter="url(#act1CardShadow)">
           <rect
             x="404"
             y="162"
@@ -276,7 +318,17 @@ export function LoginSupplyChainMotion({
             rx="10"
             fill="var(--ad-trailer-bg)"
             stroke="var(--ad-trailer-border)"
-            strokeWidth="1.7"
+            strokeWidth="1.35"
+          />
+          {/* Subtle glass reflection sheen */}
+          <rect
+            x="404"
+            y="162"
+            width="214"
+            height="134"
+            rx="10"
+            fill="url(#act1CardSheen)"
+            pointerEvents="none"
           />
           {/* Top accent header */}
           <path
@@ -455,6 +507,15 @@ export function LoginSupplyChainMotion({
               opacity="0.09"
             />
           </pattern>
+          <filter id="romaniaElevation" x="-10%" y="-10%" width="120%" height="130%">
+            <feDropShadow
+              dx="0"
+              dy="12"
+              stdDeviation="10"
+              floodColor="#020617"
+              floodOpacity="0.16"
+            />
+          </filter>
         </defs>
 
         <g className="trident-act2-camera" style={{ transformOrigin: "400px 320px" }}>
@@ -509,7 +570,7 @@ export function LoginSupplyChainMotion({
             <path d="M468 152 L580 128" />
           </g>
 
-          {/* 1:1 Exact Faceted Cartographic Outline of Romania (from user reference) */}
+          {/* 1:1 Exact Faceted Cartographic Outline of Romania (elevated studio relief) */}
           <path
             d="M160 295
                L198 250
@@ -536,14 +597,27 @@ export function LoginSupplyChainMotion({
                Z"
             fill="url(#tridentRomaniaFill)"
             stroke="var(--ad-trailer-border)"
-            strokeWidth="2.4"
+            strokeWidth="2.1"
             strokeLinejoin="round"
+            filter="url(#romaniaElevation)"
           />
           {/* Subtle diagonal cartographic texture overlay */}
           <path
             d="M160 295 L198 250 L236 198 L276 168 L330 168 L384 190 L438 152 L468 152 L502 206 L526 266 L536 336 L602 356 L590 384 L556 408 L556 444 L494 420 L430 438 L360 444 L292 442 L268 396 L218 376 L180 338 Z"
             fill="url(#tridentMapHatch)"
           />
+          {/* Subtle Carpathian Arc Topographic Relief Lines */}
+          <g
+            stroke="var(--ad-trailer-border)"
+            strokeWidth="1"
+            strokeLinecap="round"
+            strokeDasharray="3 5"
+            opacity="0.22"
+            fill="none"
+          >
+            <path d="M372 206 Q418 252 434 318 Q402 362 328 368 Q284 366 264 344" />
+            <path d="M358 224 Q398 262 412 314 Q388 346 332 352" opacity="0.65" />
+          </g>
 
           {/* Clean ROMANIA cartographic label */}
           <text
@@ -690,6 +764,13 @@ export function LoginSupplyChainMotion({
             <stop offset="0%" stopColor="var(--ad-accent-cyan)" stopOpacity="0.16" />
             <stop offset="100%" stopColor="var(--ad-accent-cyan)" stopOpacity="0" />
           </radialGradient>
+          <linearGradient id="aerialAsphaltGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="var(--ad-road-line)" stopOpacity="0.14" />
+            <stop offset="15%" stopColor="var(--ad-road-fill)" stopOpacity="1" />
+            <stop offset="50%" stopColor="var(--ad-road-line)" stopOpacity="0.1" />
+            <stop offset="85%" stopColor="var(--ad-road-fill)" stopOpacity="1" />
+            <stop offset="100%" stopColor="var(--ad-road-line)" stopOpacity="0.14" />
+          </linearGradient>
         </defs>
 
         {/* Subtle topographic landscape bands & highway exit curve above & below highway */}
@@ -759,11 +840,29 @@ export function LoginSupplyChainMotion({
 
         {/* Aerial 2-Lane Highway Corridor */}
         <g>
-          {/* Shoulder & asphalt */}
-          <rect x="0" y="236" width="800" height="168" fill="var(--ad-road-fill)" />
-          {/* Guardrails */}
+          {/* Shoulder & asphalt with depth gradient */}
+          <rect x="0" y="236" width="800" height="168" fill="url(#aerialAsphaltGrad)" />
+          {/* Guardrails with subtle metallic highlight */}
           <line x1="0" y1="236" x2="800" y2="236" stroke="var(--ad-road-line)" strokeWidth="2.2" />
+          <line
+            x1="0"
+            y1="238.5"
+            x2="800"
+            y2="238.5"
+            stroke="#FFFFFF"
+            strokeWidth="0.75"
+            opacity="0.25"
+          />
           <line x1="0" y1="404" x2="800" y2="404" stroke="var(--ad-road-line)" strokeWidth="2.2" />
+          <line
+            x1="0"
+            y1="401.5"
+            x2="800"
+            y2="401.5"
+            stroke="#FFFFFF"
+            strokeWidth="0.75"
+            opacity="0.25"
+          />
           {/* Center median double line */}
           <line
             x1="0"
@@ -1042,6 +1141,14 @@ export function LoginSupplyChainMotion({
             <stop offset="0%" stopColor="#EF4444" stopOpacity="0.7" />
             <stop offset="100%" stopColor="#EF4444" stopOpacity="0" />
           </radialGradient>
+          <linearGradient id="trailerMetalGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="var(--ad-trailer-bg)" />
+            <stop offset="78%" stopColor="var(--ad-trailer-bg)" />
+            <stop offset="100%" stopColor="var(--ad-box-left)" />
+          </linearGradient>
+          <filter id="truckGroundBlur" x="-5%" y="-80%" width="110%" height="260%">
+            <feGaussianBlur stdDeviation="2.6" />
+          </filter>
         </defs>
 
         <rect x="0" y="276" width="800" height="70" fill="url(#tridentHorizonGlow)" />
@@ -1271,7 +1378,15 @@ export function LoginSupplyChainMotion({
         {/* Detailed Side-View Freight Truck Rig */}
         <g className="trident-ad-truck-rig">
           <g className="trident-ad-truck-suspension">
-            <rect x="42" y="341" width="348" height="5.5" rx="2.75" fill="var(--ad-truck-shadow)" />
+            <rect
+              x="40"
+              y="340.5"
+              width="352"
+              height="6.5"
+              rx="3.25"
+              fill="var(--ad-truck-shadow)"
+              filter="url(#truckGroundBlur)"
+            />
             <rect x="266" y="230" width="4" height="36" rx="1.5" fill="var(--ad-chrome)" />
             <path
               d="M266 232 L263 227"
@@ -1315,9 +1430,19 @@ export function LoginSupplyChainMotion({
               width="212"
               height="92"
               rx="4"
-              fill="var(--ad-trailer-bg)"
+              fill="url(#trailerMetalGrad)"
               stroke="var(--ad-trailer-border)"
-              strokeWidth="2"
+              strokeWidth="1.8"
+            />
+            {/* Top metallic specular rim on trailer */}
+            <line
+              x1="52"
+              y1="234"
+              x2="256"
+              y2="234"
+              stroke="#FFFFFF"
+              strokeWidth="1.2"
+              opacity="0.45"
             />
             <line
               x1="92"
@@ -1659,6 +1784,17 @@ export function LoginSupplyChainMotion({
           className="overflow-visible text-[#002B5B] dark:text-white transition-colors duration-300"
           aria-hidden="true"
         >
+          <defs>
+            <filter id="tridentLogoDepth" x="-15%" y="-10%" width="130%" height="125%">
+              <feDropShadow
+                dx="0"
+                dy="8"
+                stdDeviation="6"
+                floodColor="#020617"
+                floodOpacity="0.16"
+              />
+            </filter>
+          </defs>
           <circle
             className="trident-ad-ripple"
             cx="110"
@@ -1726,21 +1862,23 @@ export function LoginSupplyChainMotion({
             />
           </g>
 
-          <path
-            className="trident-ad-arm-left"
-            d="M88 214 L34 182 V60 L54 80 V171 L88 191 V214 Z"
-            fill="currentColor"
-          />
-          <path
-            className="trident-ad-arm-right"
-            d="M132 214 L186 182 V60 L166 80 V171 L132 191 V214 Z"
-            fill="currentColor"
-          />
-          <path
-            className="trident-ad-arrow"
-            d="M110 10 L138 76.7 L120 66 V248 H100 V66 L82 76.7 L110 10 Z"
-            fill="currentColor"
-          />
+          <g filter="url(#tridentLogoDepth)">
+            <path
+              className="trident-ad-arm-left"
+              d="M88 214 L34 182 V60 L54 80 V171 L88 191 V214 Z"
+              fill="currentColor"
+            />
+            <path
+              className="trident-ad-arm-right"
+              d="M132 214 L186 182 V60 L166 80 V171 L132 191 V214 Z"
+              fill="currentColor"
+            />
+            <path
+              className="trident-ad-arrow"
+              d="M110 10 L138 76.7 L120 66 V248 H100 V66 L82 76.7 L110 10 Z"
+              fill="currentColor"
+            />
+          </g>
         </svg>
 
         <div className="trident-ad-brand-text mt-6 text-center">
