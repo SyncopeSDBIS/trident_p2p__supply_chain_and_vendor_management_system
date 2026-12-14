@@ -312,7 +312,7 @@ export function TabProvider({ children }: { children: React.ReactNode }) {
           sessionStorage.removeItem(key);
         }
         if (!window.location.pathname.includes("/login")) {
-          window.location.href = "/login";
+          window.location.href = `${import.meta.env.BASE_URL}login`;
         }
         return;
       }

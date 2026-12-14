@@ -3,6 +3,7 @@ import { parseProblemDetail, ProblemDetail } from "../models/problem-detail.mode
 import { AuthResponse } from "../models/auth.models";
 
 const baseURL = import.meta.env.VITE_API_BASE_URL || "/api";
+const loginRedirectUrl = `${import.meta.env.BASE_URL}login`;
 
 const AUTH_STORAGE_KEYS = [
   "auth_token",
@@ -40,19 +41,20 @@ async function performSilentTokenRefresh(): Promise<string | null> {
     return activeRefreshPromise;
   }
 
-  const isPersistent = Boolean(localStorage.getItem("auth_refresh_token"));
-  const refreshToken =
+  const isPersistent = Boolean(
+    localStorage.getItem("auth_token") || localStorage.getItem("auth_user")
+  );
+  const legacyRefreshToken =
     localStorage.getItem("auth_refresh_token") ?? sessionStorage.getItem("auth_refresh_token");
 
-  if (!refreshToken) {
-    return null;
-  }
-
+  // Prefer the backend-managed HttpOnly refresh cookie (withCredentials: true),
+  // falling back to legacy body token only if an older session still holds one.
   activeRefreshPromise = axios
     .post<AuthResponse>(
       `${baseURL}/v1/auth/refresh`,
-      { refreshToken },
+      legacyRefreshToken ? { refreshToken: legacyRefreshToken } : {},
       {
+        withCredentials: true,
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         timeout: 15000,
       }
@@ -64,9 +66,8 @@ async function performSilentTokenRefresh(): Promise<string | null> {
       }
       const target = isPersistent ? localStorage : sessionStorage;
       target.setItem("auth_token", data.token);
-      if (data.refreshToken) {
-        target.setItem("auth_refresh_token", data.refreshToken);
-      }
+      localStorage.removeItem("auth_refresh_token");
+      sessionStorage.removeItem("auth_refresh_token");
       if (data.username) target.setItem("auth_user", data.username);
       if (data.role) target.setItem("auth_role", data.role);
       if (data.userId) target.setItem("auth_user_id", data.userId);
@@ -125,7 +126,7 @@ apiClient.interceptors.response.use(
     if (error.response?.status === 401 && !isAuthEndpoint) {
       if (!window.location.pathname.includes("/login")) {
         clearAllAuthStorage();
-        window.location.href = "/login";
+        window.location.href = loginRedirectUrl;
       }
     }
     return Promise.reject(problem);

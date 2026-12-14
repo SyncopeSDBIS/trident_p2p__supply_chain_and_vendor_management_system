@@ -16,6 +16,8 @@ const AUTH_KEYS = [
   "auth_user_id",
 ] as const;
 
+const LOGIN_REDIRECT_URL = `${import.meta.env.BASE_URL}login`;
+
 export function getAuthStorageItem(key: (typeof AUTH_KEYS)[number]): string | null {
   return localStorage.getItem(key) ?? sessionStorage.getItem(key);
 }
@@ -30,10 +32,8 @@ export function clearAuthStorage(): void {
 function writeAuthSession(data: AuthResponse, persist: boolean): void {
   clearAuthStorage();
   const target = persist ? localStorage : sessionStorage;
+  // Refresh token is kept exclusively in the backend-managed HttpOnly; SameSite=Strict cookie (never in Web Storage).
   target.setItem("auth_token", data.token);
-  if (data.refreshToken) {
-    target.setItem("auth_refresh_token", data.refreshToken);
-  }
   target.setItem("auth_user", data.username);
   target.setItem("auth_role", data.role);
   target.setItem("auth_user_id", data.userId);
@@ -44,14 +44,18 @@ export const authService = {
     request: AuthLoginRequest,
     options?: { keepSignedIn?: boolean }
   ): Promise<AuthResponse> {
-    const response = await apiClient.post<AuthResponse>("/v1/auth/login", request);
+    const response = await apiClient.post<AuthResponse>("/v1/auth/login", request, {
+      withCredentials: true,
+    });
     const data = response.data;
     writeAuthSession(data, options?.keepSignedIn ?? true);
     return data;
   },
 
   async register(request: AuthRegisterRequest): Promise<AuthResponse> {
-    const response = await apiClient.post<AuthResponse>("/v1/auth/register", request);
+    const response = await apiClient.post<AuthResponse>("/v1/auth/register", request, {
+      withCredentials: true,
+    });
     const data = response.data;
     writeAuthSession(data, true);
     return data;
@@ -64,30 +68,27 @@ export const authService = {
 
   logout(): void {
     const token = getAuthStorageItem("auth_token");
-    const refreshToken = getAuthStorageItem("auth_refresh_token");
     const baseURL = import.meta.env.VITE_API_BASE_URL || "/api";
 
-    // Real server-side JWT & refresh token revocation in backend blocklist (survives page redirect)
-    if (token || refreshToken) {
-      try {
-        void fetch(`${baseURL}/v1/auth/logout`, {
-          method: "POST",
-          keepalive: true,
-          headers: {
-            "Content-Type": "application/json",
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          },
-          body: refreshToken ? JSON.stringify({ refreshToken }) : undefined,
-        });
-      } catch {
-        // Continue local logout even if backend is offline
-      }
+    // Real server-side JWT & HttpOnly refresh cookie revocation in backend blocklist (survives page redirect)
+    try {
+      void fetch(`${baseURL}/v1/auth/logout`, {
+        method: "POST",
+        keepalive: true,
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+      });
+    } catch {
+      // Continue local logout even if backend is offline
     }
 
     broadcastTabSyncEvent("LOGOUT");
     queryClient.clear();
     clearAuthStorage();
-    window.location.href = "/login";
+    window.location.href = LOGIN_REDIRECT_URL;
   },
 
   isAuthenticated(): boolean {
@@ -108,16 +109,9 @@ export const authService = {
 
   async impersonateRole(targetRole: string): Promise<AuthResponse> {
     const isPersistent = !!localStorage.getItem("auth_token");
-    const existingRefresh = getAuthStorageItem("auth_refresh_token");
     const response = await apiClient.post<AuthResponse>("/v1/auth/impersonate", { targetRole });
     const data = response.data;
-    writeAuthSession(
-      {
-        ...data,
-        refreshToken: data.refreshToken ?? existingRefresh ?? undefined,
-      },
-      isPersistent
-    );
+    writeAuthSession(data, isPersistent);
     return data;
   },
 };

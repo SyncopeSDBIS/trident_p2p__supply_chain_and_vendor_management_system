@@ -34,6 +34,14 @@ function resolveLoginError(problem: ProblemDetail): { title: string; message: st
       message: problem.detail || "This account is disabled or lacks authorization to sign in.",
     };
   }
+  if (status === 423) {
+    return {
+      title: "Account Temporarily Locked",
+      message:
+        problem.detail ||
+        "This account is temporarily locked due to repeated failed login attempts. Try again later.",
+    };
+  }
   return {
     title: problem.title || `Authentication Error (${status})`,
     message: problem.detail || problem.error || "Unable to complete authentication.",
