@@ -15,7 +15,7 @@ import { Alert } from "@/components/ui/alert";
 import { useUiStore } from "@/store/useUiStore";
 import { formatCurrency, formatDate, formatDisplayId } from "@/lib/utils";
 import { ColumnDef } from "@tanstack/react-table";
-import { Plus, Check, ExternalLink, Pencil, Ban } from "lucide-react";
+import { Plus, Check, ExternalLink, Pencil, Ban, Trash2 } from "lucide-react";
 import { useCurrency } from "@/context/CurrencyContext";
 
 export function FurnizorListView() {
@@ -36,6 +36,7 @@ export function FurnizorListView() {
   const [codFiscal, setCodFiscal] = useState("");
   const [iban, setIban] = useState("");
   const [moneda, setMoneda] = useState("RON");
+  const [registerError, setRegisterError] = useState<string | null>(null);
 
   const {
     data: furnizori = [],
@@ -104,16 +105,66 @@ export function FurnizorListView() {
         description: "Payments and new POs are now restricted.",
       });
     },
+    onError: (err: any) => {
+      pushToast({
+        variant: "error",
+        title: "Block Failed",
+        description: err?.detail || err?.error || "Unable to block vendor.",
+      });
+    },
+  });
+
+  const deleteVendorMutation = useMutation({
+    mutationFn: (id: string) => furnizorService.sterge(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["furnizori"] });
+      setSelectedVendor(null);
+      pushToast({
+        variant: "success",
+        title: "Vendor Deleted",
+        description: "Supplier record has been removed from AVL.",
+      });
+    },
+    onError: (err: any) => {
+      pushToast({
+        variant: "error",
+        title: "Delete Failed",
+        description:
+          err?.detail || err?.error || "Unable to delete vendor (may have linked orders/invoices).",
+      });
+    },
   });
 
   const registerMutation = useMutation({
-    mutationFn: () => furnizorService.inregistreaza({ denumire, codFiscal, iban, moneda }),
+    mutationFn: () =>
+      furnizorService.inregistreaza({
+        denumire: denumire.trim(),
+        codFiscal: codFiscal.trim(),
+        iban: iban.trim() || undefined,
+        moneda,
+      }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["furnizori"] });
+      setRegisterError(null);
       setDrawerOpen(false);
       setDenumire("");
       setCodFiscal("");
       setIban("");
+      pushToast({
+        variant: "success",
+        title: "Candidate Vendor Registered",
+        description: "Supplier added to AVL in Pending Evaluation status.",
+      });
+    },
+    onError: (err: any) => {
+      const msg =
+        err?.detail || err?.error || "Unable to register vendor. Check Tax ID and IBAN format.";
+      setRegisterError(msg);
+      pushToast({
+        variant: "error",
+        title: "Vendor Registration Failed",
+        description: msg,
+      });
     },
   });
 
@@ -121,6 +172,18 @@ export function FurnizorListView() {
     mutationFn: (id: string) => furnizorService.aproba(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["furnizori"] });
+      pushToast({
+        variant: "success",
+        title: "Vendor Approved (AVL)",
+        description: "Supplier is now qualified for Purchase Orders.",
+      });
+    },
+    onError: (err: any) => {
+      pushToast({
+        variant: "error",
+        title: "Approval Failed",
+        description: err?.detail || err?.error || "Unable to approve vendor.",
+      });
     },
   });
 
@@ -134,6 +197,13 @@ export function FurnizorListView() {
         variant: "success",
         title: "Vendor Sent to Re-Evaluation",
         description: "Status moved to In Evaluation for AVL re-qualification.",
+      });
+    },
+    onError: (err: any) => {
+      pushToast({
+        variant: "error",
+        title: "Re-evaluation Failed",
+        description: err?.detail || err?.error || "Unable to re-open AVL qualification.",
       });
     },
   });
@@ -485,6 +555,26 @@ export function FurnizorListView() {
                     <span>Block Vendor</span>
                   </Button>
                 )}
+                {canManageSuppliers && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="w-full gap-1.5 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-900/60 hover:bg-rose-50 dark:hover:bg-rose-950/30"
+                    disabled={deleteVendorMutation.isPending}
+                    onClick={() => {
+                      if (
+                        window.confirm(
+                          `Delete vendor "${selectedVendor.denumire}"? This action cannot be undone.`
+                        )
+                      ) {
+                        deleteVendorMutation.mutate(selectedVendor.id);
+                      }
+                    }}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
+                    <span>{deleteVendorMutation.isPending ? "Deleting..." : "Delete Vendor"}</span>
+                  </Button>
+                )}
               </div>
             );
           })()}
@@ -493,11 +583,19 @@ export function FurnizorListView() {
       {/* Register Vendor Drawer */}
       <SlideOverDrawer
         open={drawerOpen}
-        onOpenChange={setDrawerOpen}
+        onOpenChange={(open) => {
+          setDrawerOpen(open);
+          if (!open) setRegisterError(null);
+        }}
         title="Register Candidate Vendor"
         description="New vendors enter Pending Evaluation status and require AVL approval prior to PO issuance"
       >
         <div className="space-y-3 text-xs">
+          {registerError && (
+            <Alert variant="destructive" title="Registration Error">
+              {registerError}
+            </Alert>
+          )}
           <div>
             <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-400 mb-1">
               Legal Entity Name
@@ -528,7 +626,7 @@ export function FurnizorListView() {
             <Input
               value={iban}
               onChange={(e) => setIban(e.target.value)}
-              placeholder="Enter settlement IBAN"
+              placeholder="e.g. RO49AAAA1B31007593840000 (optional, 15–34 chars)"
               className="font-mono uppercase"
             />
           </div>

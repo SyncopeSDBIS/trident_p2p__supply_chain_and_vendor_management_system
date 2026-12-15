@@ -80,11 +80,11 @@ export const linieComandaSchema = z.object({
 });
 
 export const creeazaComandaSchema = z.object({
-  numarComanda: z.string().min(3, "Purchase order number must be at least 3 characters"),
-  furnizorId: z.string().uuid("Invalid vendor ID"),
-  cumparatorId: z.string().uuid("Invalid buyer ID"),
+  numarComanda: z.string().trim().min(3, "Purchase order number must be at least 3 characters"),
+  furnizorId: z.string().uuid("Please select an approved vendor"),
+  cumparatorId: z.union([z.string().uuid("Invalid buyer ID"), z.literal("")]).optional(),
   dataLivrareCeruta: z.string().min(10, "Requested delivery date is required (YYYY-MM-DD)"),
-  depozit: z.string().min(1, "Receiving warehouse is required"),
+  depozit: z.string().trim().min(1, "Receiving warehouse is required"),
   linii: z.array(linieComandaSchema).min(1, "Order must contain at least one line item"),
 });
 

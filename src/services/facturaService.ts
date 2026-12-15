@@ -33,6 +33,14 @@ export const facturaService = {
     return response.data;
   },
 
+  async actualizeazaFactura(id: string, dataScadenta: string): Promise<void> {
+    await apiClient.patch(`/v1/facturi/${id}`, { dataScadenta });
+  },
+
+  async stergeFactura(id: string): Promise<void> {
+    await apiClient.delete(`/v1/facturi/${id}`);
+  },
+
   async contesteaza(id: string, motiv: string): Promise<void> {
     await apiClient.post(`/facturi/${id}/contestare`, null, { params: { motiv } });
   },

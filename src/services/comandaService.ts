@@ -26,20 +26,22 @@ export const comandaService = {
   },
 
   async createComanda(data: CreeazaComandaFormData): Promise<{ comandaId: string }> {
-    const payload = {
-      numarComanda: data.numarComanda,
+    const payload: Record<string, unknown> = {
+      numarComanda: data.numarComanda.trim(),
       furnizorId: data.furnizorId,
-      cumparatorId: data.cumparatorId,
       dataLivrareCeruta: data.dataLivrareCeruta,
-      depozit: data.depozit,
+      depozit: data.depozit.trim(),
       linii: data.linii.map((l) => ({
-        materialCod: l.materialCod,
-        cantitate: l.cantitate,
-        unitateMasura: l.unitateMasura,
-        pretUnitar: l.pretUnitar,
-        moneda: l.moneda,
+        materialCod: l.materialCod.trim(),
+        cantitate: Number(l.cantitate),
+        unitateMasura: l.unitateMasura.trim(),
+        pretUnitar: Number(l.pretUnitar),
+        moneda: l.moneda.trim().toUpperCase(),
       })),
     };
+    if (data.cumparatorId && data.cumparatorId.trim()) {
+      payload.cumparatorId = data.cumparatorId.trim();
+    }
     const response = await apiClient.post<{ id: string; numarComanda: string }>(
       "/comenzi",
       payload

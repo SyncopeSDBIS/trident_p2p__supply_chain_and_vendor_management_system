@@ -21,7 +21,16 @@ import { Alert } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatCurrency, formatDate, formatDisplayId } from "@/lib/utils";
 import { ColumnDef } from "@tanstack/react-table";
-import { Plus, Scale, Eye, ExternalLink, RotateCcw, ShieldCheck } from "lucide-react";
+import {
+  Plus,
+  Scale,
+  Eye,
+  ExternalLink,
+  RotateCcw,
+  ShieldCheck,
+  Pencil,
+  Trash2,
+} from "lucide-react";
 import { useUiStore } from "@/store/useUiStore";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -122,9 +131,65 @@ export function FacturaListView() {
       queryClient.invalidateQueries({ queryKey: ["facturi"] });
       setDrawerOpen(false);
       reset();
+      pushToast({
+        variant: "success",
+        title: "Invoice Registered",
+        description: "Vendor invoice added and queued for 3-Way Match.",
+      });
     },
     onError: (err: ProblemDetail) => {
       setErrorProblem(err);
+      pushToast({
+        variant: "error",
+        title: err?.title || "Invoice Registration Failed",
+        description: err?.detail || err?.error || "Verify invoice fields and try again.",
+      });
+    },
+  });
+
+  const updateInvoiceMutation = useMutation({
+    mutationFn: ({ id, dataScadenta }: { id: string; dataScadenta: string }) =>
+      facturaService.actualizeazaFactura(id, dataScadenta),
+    onSuccess: (_res, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["facturi"] });
+      if (selectedInvoice) {
+        setSelectedInvoice({ ...selectedInvoice, dataScadenta: vars.dataScadenta });
+      }
+      pushToast({
+        variant: "success",
+        title: "Invoice Updated",
+        description: `Due date updated to ${vars.dataScadenta}.`,
+      });
+    },
+    onError: (err: any) => {
+      pushToast({
+        variant: "error",
+        title: "Update Failed",
+        description: err?.detail || err?.error || "Unable to update invoice due date.",
+      });
+    },
+  });
+
+  const deleteInvoiceMutation = useMutation({
+    mutationFn: (id: string) => facturaService.stergeFactura(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["facturi"] });
+      setSelectedInvoice(null);
+      pushToast({
+        variant: "success",
+        title: "Invoice Deleted",
+        description: "Unpaid invoice removed from Accounts Payable.",
+      });
+    },
+    onError: (err: any) => {
+      pushToast({
+        variant: "error",
+        title: "Delete Failed",
+        description:
+          err?.detail ||
+          err?.error ||
+          "Unable to delete invoice (already paid or linked to payment orders).",
+      });
     },
   });
 
@@ -520,6 +585,56 @@ export function FacturaListView() {
                 <Scale className="h-3.5 w-3.5" strokeWidth={1.5} />
                 <span>Run 3-Way Match Inspection</span>
               </Button>
+
+              {canCreateInvoice && selectedInvoice.stareFactura !== "Platita" && (
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="gap-1.5"
+                    disabled={updateInvoiceMutation.isPending}
+                    onClick={() => {
+                      const nextDate = window.prompt(
+                        "Update Invoice Due Date (YYYY-MM-DD):",
+                        selectedInvoice.dataScadenta || new Date().toISOString().split("T")[0]
+                      );
+                      if (nextDate && /^\d{4}-\d{2}-\d{2}$/.test(nextDate.trim())) {
+                        updateInvoiceMutation.mutate({
+                          id: selectedInvoice.id,
+                          dataScadenta: nextDate.trim(),
+                        });
+                      } else if (nextDate !== null) {
+                        pushToast({
+                          variant: "error",
+                          title: "Invalid Date Format",
+                          description: "Use YYYY-MM-DD format (e.g. 2026-12-31).",
+                        });
+                      }
+                    }}
+                  >
+                    <Pencil className="h-3.5 w-3.5" strokeWidth={1.5} />
+                    <span>Edit Due Date</span>
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="gap-1.5 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-900/60 hover:bg-rose-50 dark:hover:bg-rose-950/30"
+                    disabled={deleteInvoiceMutation.isPending}
+                    onClick={() => {
+                      if (
+                        window.confirm(
+                          `Delete unpaid invoice ${selectedInvoice.serieSiNumar}? This action cannot be undone.`
+                        )
+                      ) {
+                        deleteInvoiceMutation.mutate(selectedInvoice.id);
+                      }
+                    }}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
+                    <span>{deleteInvoiceMutation.isPending ? "Deleting..." : "Delete"}</span>
+                  </Button>
+                </div>
+              )}
             </div>
           </div>
         )}

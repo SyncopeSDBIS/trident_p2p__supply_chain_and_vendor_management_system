@@ -66,6 +66,10 @@ export const furnizorService = {
     await apiClient.put(`/furnizori/${id}`, payload);
   },
 
+  async sterge(id: string): Promise<void> {
+    await apiClient.delete(`/furnizori/${id}`);
+  },
+
   async aproba(id: string): Promise<void> {
     await apiClient.post(`/furnizori/${id}/aprobare`);
   },

@@ -15,6 +15,7 @@ import { Plus, Trash2, ArrowLeft, CheckCircle2 } from "lucide-react";
 import { ProblemDetail } from "@/models/problem-detail.models";
 import { useTabManager } from "@/hooks/useTabManager";
 import { useCurrency } from "@/context/CurrencyContext";
+import { useUiStore } from "@/store/useUiStore";
 
 const EMPTY_LINE = {
   materialCod: "",
@@ -27,9 +28,13 @@ const EMPTY_LINE = {
 export function ComandaCreateView() {
   const navigate = useNavigate();
   const { setHasUnsavedChanges } = useTabManager();
+  const pushToast = useUiStore((s) => s.pushToast);
   const { reportingCurrency, supportedCurrencies, convertToReporting, convertBetween } =
     useCurrency();
   const [errorProblem, setErrorProblem] = useState<ProblemDetail | null>(null);
+  const [defaultOrderNumber] = useState(
+    () => `PO-${new Date().getFullYear()}-${String(Math.floor(1000 + Math.random() * 9000))}`
+  );
 
   const { data: furnizori = [], isLoading: isLoadingFurnizori } = useQuery({
     queryKey: ["furnizori"],
@@ -51,11 +56,11 @@ export function ComandaCreateView() {
   } = useForm<CreeazaComandaFormData>({
     resolver: zodResolver(creeazaComandaSchema),
     defaultValues: {
-      numarComanda: "",
+      numarComanda: defaultOrderNumber,
       furnizorId: defaultSupplierId,
       cumparatorId: currentUserBuyerId,
       dataLivrareCeruta: new Date(Date.now() + 14 * 86400000).toISOString().split("T")[0],
-      depozit: "",
+      depozit: "DEPOZIT-CENTRAL",
       linii: [EMPTY_LINE],
     },
   });
@@ -83,6 +88,19 @@ export function ComandaCreateView() {
   React.useEffect(() => {
     if (currentUserBuyerId && !getValues("cumparatorId")) {
       setValue("cumparatorId", currentUserBuyerId);
+      return;
+    }
+    if (!currentUserBuyerId && !getValues("cumparatorId")) {
+      void authService
+        .getMe()
+        .then((me) => {
+          if (me?.id) {
+            setValue("cumparatorId", me.id);
+          }
+        })
+        .catch(() => {
+          // Backend derives buyerId from JWT if omitted
+        });
     }
   }, [currentUserBuyerId, setValue, getValues]);
 
@@ -116,16 +134,48 @@ export function ComandaCreateView() {
     mutationFn: (data: CreeazaComandaFormData) => comandaService.createComanda(data),
     onSuccess: (resp) => {
       queryClient.invalidateQueries({ queryKey: ["comenzi"] });
+      pushToast({
+        variant: "success",
+        title: "Purchase Order Created",
+        description: "Order submitted in Requested status.",
+      });
       navigate(`/procurement/orders/${resp.comandaId}`);
     },
     onError: (err: ProblemDetail) => {
       setErrorProblem(err);
+      pushToast({
+        variant: "error",
+        title: err?.title || "Order Creation Failed",
+        description: err?.detail || err?.error || "Verify order fields and try again.",
+      });
     },
   });
 
   const onSubmit = (data: CreeazaComandaFormData) => {
     setErrorProblem(null);
     createMutation.mutate(data);
+  };
+
+  const onInvalid = (formErrors: Record<string, any>) => {
+    const fieldErrors: Record<string, string> = {};
+    for (const [k, v] of Object.entries(formErrors)) {
+      if (k === "linii" && Array.isArray(v)) {
+        v.forEach((rowErr, idx) => {
+          if (!rowErr) return;
+          for (const [col, detail] of Object.entries(rowErr)) {
+            const msg = (detail as { message?: string })?.message;
+            if (msg) fieldErrors[`Line #${idx + 1} · ${col}`] = msg;
+          }
+        });
+      } else if (v?.message) {
+        fieldErrors[k] = v.message;
+      }
+    }
+    setErrorProblem({
+      title: "Please fix validation errors before submitting",
+      detail: "One or more required fields are missing or invalid.",
+      fieldErrors,
+    } as ProblemDetail);
   };
 
   // Keyboard navigation across line-item grid cells (Enter moves forward or appends row)
@@ -188,7 +238,7 @@ export function ComandaCreateView() {
         </Alert>
       )}
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
+      <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="space-y-3">
         {/* Master Header Grid (12-column dense layout) */}
         <div className="bg-white dark:bg-[#111113] border border-slate-200 dark:border-zinc-800 rounded-[4px] p-3 space-y-3">
           <div className="border-b border-slate-200 dark:border-zinc-800 pb-2">
@@ -275,6 +325,8 @@ export function ComandaCreateView() {
               <Input
                 {...register("cumparatorId")}
                 readOnly
+                placeholder="Auto-assigned from JWT session"
+                error={errors.cumparatorId?.message}
                 className="bg-[#F8FAFC] dark:bg-[#18181B] text-slate-500 dark:text-zinc-400 font-mono text-xs"
               />
             </div>
@@ -332,7 +384,8 @@ export function ComandaCreateView() {
                           {...register(`linii.${idx}.materialCod` as const)}
                           onKeyDown={(e) => handleCellKeyDown(e, false, isLastRow)}
                           className="h-7 text-xs font-mono"
-                          placeholder="Enter SKU"
+                          placeholder="e.g. MAT-1001"
+                          error={errors.linii?.[idx]?.materialCod?.message}
                         />
                       </td>
                       <td className="px-2 py-1">
@@ -342,6 +395,7 @@ export function ComandaCreateView() {
                           {...register(`linii.${idx}.cantitate` as const, { valueAsNumber: true })}
                           onKeyDown={(e) => handleCellKeyDown(e, false, isLastRow)}
                           className="h-7 text-xs text-right"
+                          error={errors.linii?.[idx]?.cantitate?.message}
                         />
                       </td>
                       <td className="px-2 py-1">
@@ -350,6 +404,7 @@ export function ComandaCreateView() {
                           onKeyDown={(e) => handleCellKeyDown(e, false, isLastRow)}
                           className="h-7 text-xs font-mono"
                           placeholder="PCS"
+                          error={errors.linii?.[idx]?.unitateMasura?.message}
                         />
                       </td>
                       <td className="px-2 py-1">
@@ -359,6 +414,7 @@ export function ComandaCreateView() {
                           {...register(`linii.${idx}.pretUnitar` as const, { valueAsNumber: true })}
                           onKeyDown={(e) => handleCellKeyDown(e, false, isLastRow)}
                           className="h-7 text-xs text-right"
+                          error={errors.linii?.[idx]?.pretUnitar?.message}
                         />
                       </td>
                       <td className="px-2 py-1">
