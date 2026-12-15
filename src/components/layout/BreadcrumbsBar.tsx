@@ -346,7 +346,7 @@ export function BreadcrumbsBar({ showCommandTrigger = false, className }: Breadc
             className="hidden sm:inline-flex items-center gap-2 h-6 px-2 text-[11px] text-slate-500 dark:text-zinc-400 bg-white dark:bg-[#111113] border border-slate-200 dark:border-zinc-800 rounded-[4px] hover:border-slate-300 dark:hover:border-zinc-700 cursor-pointer"
           >
             <Search className="h-3 w-3 opacity-60" strokeWidth={1.5} />
-            <span>Caută pagină sau comandă...</span>
+            <span>Search pages or commands...</span>
             <kbd className="font-mono text-[9.5px] bg-[#F8FAFC] dark:bg-[#09090B] border border-slate-200 dark:border-zinc-800 rounded-[2px] px-1">
               Ctrl+K
             </kbd>

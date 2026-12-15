@@ -65,7 +65,7 @@ export const APP_ROUTES: RouteObject[] = [
     path: "/login",
     element: <LoginView />,
     handle: {
-      title: "Autentificare",
+      title: "Sign In",
       navigable: false,
     } satisfies RouteMeta,
   },
@@ -117,7 +117,7 @@ export const APP_ROUTES: RouteObject[] = [
               {
                 path: "orders",
                 handle: {
-                  title: "Comenzi",
+                  title: "Purchase Orders",
                   group: "procurement",
                   navigable: true,
                   allowedRoles: MODULE_ROLES.procurement_orders,
@@ -134,7 +134,7 @@ export const APP_ROUTES: RouteObject[] = [
                         path: "new",
                         element: <ComandaCreateView />,
                         handle: {
-                          title: "Editare Comandă",
+                          title: "New Purchase Order",
                           group: "procurement",
                           navigable: true,
                           allowedRoles: MODULE_ROLES.procurement_create,
@@ -190,7 +190,7 @@ export const APP_ROUTES: RouteObject[] = [
                     path: "nir",
                     element: <NirListView />,
                     handle: {
-                      title: "Recepții NIR",
+                      title: "Goods Receipts (NIR)",
                       group: "finance",
                       navigable: true,
                       allowedRoles: MODULE_ROLES.finance_nir,
@@ -205,7 +205,7 @@ export const APP_ROUTES: RouteObject[] = [
                     path: "invoices",
                     element: <FacturaListView />,
                     handle: {
-                      title: "Facturi",
+                      title: "Invoices (AP)",
                       group: "finance",
                       navigable: true,
                       allowedRoles: MODULE_ROLES.finance_invoices,
@@ -216,7 +216,7 @@ export const APP_ROUTES: RouteObject[] = [
                     path: "reconciliation-3way",
                     element: <ThreeWayMatchWizardView />,
                     handle: {
-                      title: "Reconciliere 3-Way",
+                      title: "3-Way Match",
                       group: "finance",
                       navigable: true,
                       allowedRoles: MODULE_ROLES.finance_reconciliation,
@@ -227,7 +227,7 @@ export const APP_ROUTES: RouteObject[] = [
                     path: "payment-orders",
                     element: <OrdinPlataListView />,
                     handle: {
-                      title: "Ordine Plată",
+                      title: "Payment Orders",
                       group: "finance",
                       navigable: true,
                       allowedRoles: MODULE_ROLES.finance_payments,
@@ -260,7 +260,7 @@ export const APP_ROUTES: RouteObject[] = [
                     path: "suppliers",
                     element: <FurnizorListView />,
                     handle: {
-                      title: "Furnizori (AVL)",
+                      title: "Suppliers (AVL)",
                       group: "quality",
                       navigable: true,
                       allowedRoles: MODULE_ROLES.quality_suppliers,
@@ -275,7 +275,7 @@ export const APP_ROUTES: RouteObject[] = [
                     path: "inspections",
                     element: <InspectieListView />,
                     handle: {
-                      title: "Inspecții AQL",
+                      title: "AQL Inspections",
                       group: "quality",
                       navigable: true,
                       allowedRoles: MODULE_ROLES.quality_inspections,
@@ -290,7 +290,7 @@ export const APP_ROUTES: RouteObject[] = [
                     path: "ncr",
                     element: <NcrListView />,
                     handle: {
-                      title: "Rapoarte NCR",
+                      title: "NCR-8D Reports",
                       group: "quality",
                       navigable: true,
                       allowedRoles: MODULE_ROLES.quality_ncr,
@@ -322,7 +322,7 @@ export const APP_ROUTES: RouteObject[] = [
                     path: "documents",
                     element: <DocumentArchiveView />,
                     handle: {
-                      title: "Arhivă Documente",
+                      title: "Document Archive",
                       group: "system",
                       navigable: true,
                       allowedRoles: MODULE_ROLES.system_documents,

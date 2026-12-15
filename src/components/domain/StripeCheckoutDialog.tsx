@@ -260,7 +260,7 @@ export function StripeCheckoutDialog({
 
   useEffect(() => {
     if (open && ordin) {
-      setOverrideTitle(`Plată Comandă #${formatDisplayId(ordin.id, { prefix: "OP-" })}`);
+      setOverrideTitle(`Payment Order #${formatDisplayId(ordin.id, { prefix: "OP-" })}`);
     } else {
       setOverrideTitle(null);
     }

@@ -248,13 +248,13 @@ export function TabProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let computed: string;
     if (!isTabVisible && (faviconState === "processing" || hasUnsavedChanges)) {
-      computed = `⚠ Acțiune în așteptare | ${BRAND_SUFFIX}`;
+      computed = `⚠ Action Required | ${BRAND_SUFFIX}`;
     } else if (faviconState === "processing") {
-      computed = `Procesare plată... | ${BRAND_SUFFIX}`;
+      computed = `Processing Payment... | ${BRAND_SUFFIX}`;
     } else if (faviconState === "success") {
-      computed = `Plată confirmată ✓ | ${BRAND_SUFFIX}`;
+      computed = `Payment Confirmed ✓ | ${BRAND_SUFFIX}`;
     } else if (faviconState === "error") {
-      computed = `Eroare plată | ${BRAND_SUFFIX}`;
+      computed = `Payment Failed | ${BRAND_SUFFIX}`;
     } else {
       const activeTitle = overrideTitle || pageTitle || "Supply Chain Enterprise";
       const dirtyPrefix = hasUnsavedChanges ? "• " : "";
@@ -325,8 +325,8 @@ export function TabProvider({ children }: { children: React.ReactNode }) {
         void queryClient.invalidateQueries({ queryKey: ["home-comenzi-count"] });
         pushToast({
           variant: "success",
-          title: "Plată sincronizată din alt tab",
-          description: "Ordinele de plată și facturile au fost actualizate.",
+          title: "Payment Synced From Another Tab",
+          description: "Payment orders and invoices have been refreshed.",
         });
         return;
       }

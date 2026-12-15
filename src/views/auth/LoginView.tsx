@@ -57,7 +57,7 @@ export function LoginView() {
   const [keepSignedIn, setKeepSignedIn] = useState(true);
 
   useEffect(() => {
-    setPageTitle("Autentificare");
+    setPageTitle("Sign In");
     setOverrideTitle(null);
     setBadgeCount(0);
     setHasUnsavedChanges(false);
