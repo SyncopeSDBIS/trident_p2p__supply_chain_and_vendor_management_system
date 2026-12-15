@@ -6,6 +6,7 @@ This project uses a **polyrepo architecture** paired 1:1 with the Spring Boot 3.
 
 - **Frontend UI Repository (this repo):** [SyncopeSDBIS/trident_p2p__supply_chain_and_vendor_management_system](https://github.com/SyncopeSDBIS/trident_p2p__supply_chain_and_vendor_management_system)
 - **Backend API Repository:** [SyncopeSDBIS/supply_chain_and_vendor_management_system](https://github.com/SyncopeSDBIS/supply_chain_and_vendor_management_system)
+- **Frontend ↔ Backend Integration Blueprint (RO):** [FRONTEND_BACKEND_INTEGRATION_GUIDE.md](FRONTEND_BACKEND_INTEGRATION_GUIDE.md)
 
 ---
 
