@@ -6,7 +6,9 @@ import {
   Archive,
   ArrowUpRight,
   BarChart3,
+  BookOpen,
   ChevronDown,
+  Clock,
   CreditCard,
   Database,
   FileText,
@@ -25,6 +27,7 @@ import {
   Sun,
   Users,
   Warehouse,
+  X,
 } from "lucide-react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { DynamicBreadcrumbs } from "./DynamicBreadcrumbs";
@@ -32,6 +35,7 @@ import { SystemHealthBadge } from "./SystemHealthBadge";
 import { CurrencySelectorButton } from "./CurrencySelectorButton";
 import { useUiStore } from "@/store/useUiStore";
 import { useBreadcrumbContext } from "@/context/BreadcrumbContext";
+import { useCurrency } from "@/context/CurrencyContext";
 import { authService } from "@/services/authService";
 import { comandaService } from "@/services/comandaService";
 import { facturaService } from "@/services/facturaService";
@@ -53,7 +57,28 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { cn } from "@/lib/utils";
+import { cn, formatCurrency, formatDisplayId } from "@/lib/utils";
+
+const RECENT_ROUTES_STORAGE_KEY = "trident_recent_routes_v1";
+
+interface RecentRouteEntry {
+  path: string;
+  label: string;
+  code: string;
+  visitedAt: number;
+}
+
+function loadRecentRoutes(): RecentRouteEntry[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(RECENT_ROUTES_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
 
 type DomainKey = "all" | "overview" | "procurement" | "finance" | "quality" | "system";
 
@@ -89,6 +114,7 @@ export function TopMegaMenu() {
   const location = useLocation();
   const [openDomain, setOpenDomain] = useState<DomainKey | null>(null);
   const [moduleFilter, setModuleFilter] = useState("");
+  const [recentRoutes, setRecentRoutes] = useState<RecentRouteEntry[]>(loadRecentRoutes);
   const megaRef = useRef<HTMLDivElement>(null);
   const filterInputRef = useRef<HTMLInputElement>(null);
 
@@ -101,7 +127,8 @@ export function TopMegaMenu() {
     toggleNavLayout,
     pushToast,
   } = useUiStore();
-  const { pins } = useBreadcrumbContext();
+  const { pins, removePin } = useBreadcrumbContext();
+  const { reportingCurrency, fxSnapshot, convertToReporting } = useCurrency();
 
   const currentRole = authService.getCurrentRole();
   const currentUsername = authService.getCurrentUsername();
@@ -134,13 +161,74 @@ export function TopMegaMenu() {
     enabled: canReadNcrs,
   });
 
-  const pendingOrdersCount = comenzi.filter(
-    (c) => c.stareComanda === "Solicitat" || (c as { stare?: string }).stare === "Solicitat"
-  ).length;
+  const pendingOrders = useMemo(
+    () =>
+      comenzi.filter(
+        (c) => c.stareComanda === "Solicitat" || (c as { stare?: string }).stare === "Solicitat"
+      ),
+    [comenzi]
+  );
+  const inTransitOrdersCount = useMemo(
+    () =>
+      comenzi.filter((c) => {
+        const state = String(c.stareComanda || (c as { stare?: string }).stare || "");
+        return state === "InTranzit" || state === "Expediat";
+      }).length,
+    [comenzi]
+  );
+  const committedVolumeReporting = useMemo(() => {
+    if (comenzi.length === 0) return null;
+    let total = 0;
+    for (const po of comenzi) {
+      const amount = po.valoareTotalaEstimata ?? 0;
+      const converted = convertToReporting(amount, po.moneda || "RON");
+      if (converted === null) {
+        if (amount !== 0) return null;
+        continue;
+      }
+      total += converted;
+    }
+    return total;
+  }, [comenzi, convertToReporting]);
+
+  const dueExposureReporting = useMemo(() => {
+    if (facturiScadente.length === 0) return null;
+    let total = 0;
+    for (const inv of facturiScadente) {
+      const amount = inv.restDePlata ?? inv.valoareTotala ?? 0;
+      const converted = convertToReporting(amount, inv.moneda || "RON");
+      if (converted === null) {
+        if (amount !== 0) return null;
+        continue;
+      }
+      total += converted;
+    }
+    return total;
+  }, [facturiScadente, convertToReporting]);
+
+  const blockedVendorInvoicesCount = useMemo(
+    () => facturiScadente.filter((inv) => inv.furnizorBlocat).length,
+    [facturiScadente]
+  );
+
+  const openNcrs = useMemo(
+    () =>
+      ncrs.filter(
+        (n) =>
+          n.stareNcr !== "Inchis" &&
+          n.stareNcr !== "Anulat" &&
+          (n as { stare?: string }).stare !== "INCHIS"
+      ),
+    [ncrs]
+  );
+  const escalatedNcrsCount = useMemo(
+    () => openNcrs.filter((n) => n.stareNcr === "Escaladat").length,
+    [openNcrs]
+  );
+
+  const pendingOrdersCount = pendingOrders.length;
   const scadenteCount = facturiScadente.length;
-  const openNcrsCount = ncrs.filter(
-    (n) => n.stareNcr !== "Inchis" && (n as { stare?: string }).stare !== "INCHIS"
-  ).length;
+  const openNcrsCount = openNcrs.length;
 
   useEffect(() => {
     setOpenDomain(null);
@@ -322,6 +410,13 @@ export function TopMegaMenu() {
             icon: <Database className="h-4 w-4" strokeWidth={1.5} />,
             allowedRoles: MODULE_ROLES.system_datarest,
           },
+          {
+            code: "SY-03",
+            label: "Workflow & Help Guide",
+            description: "Live pipeline state counts, dictionary & RBAC rules",
+            href: "/system/help",
+            icon: <BookOpen className="h-4 w-4" strokeWidth={1.5} />,
+          },
         ],
       },
     ];
@@ -333,6 +428,31 @@ export function TopMegaMenu() {
       }))
       .filter((d) => d.items.length > 0);
   }, [currentRole, pendingOrdersCount, scadenteCount, openNcrsCount]);
+
+  const allAuthorizedItems = useMemo(() => domains.flatMap((d) => d.items), [domains]);
+
+  // Track real visited ERP routes in localStorage (max 5)
+  useEffect(() => {
+    const matched = allAuthorizedItems.find((item) =>
+      item.href === "/"
+        ? location.pathname === "/" || location.pathname === "/home"
+        : location.pathname === item.href
+    );
+    if (!matched) return;
+
+    setRecentRoutes((prev) => {
+      const next: RecentRouteEntry[] = [
+        { path: matched.href, label: matched.label, code: matched.code, visitedAt: Date.now() },
+        ...prev.filter((r) => r.path !== matched.href),
+      ].slice(0, 5);
+      try {
+        localStorage.setItem(RECENT_ROUTES_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore storage quota errors
+      }
+      return next;
+    });
+  }, [location.pathname, allAuthorizedItems]);
 
   const activeRouteDomain = useMemo(() => {
     const p = location.pathname;
@@ -363,6 +483,28 @@ export function TopMegaMenu() {
       }))
       .filter((d) => d.items.length > 0);
   }, [domains, openDomain, moduleFilter]);
+
+  const firstFilteredItem = useMemo(
+    () => (moduleFilter.trim() ? (displayedDomains[0]?.items[0] ?? null) : null),
+    [displayedDomains, moduleFilter]
+  );
+
+  const fxSummaryPairs = useMemo(() => {
+    if (!fxSnapshot?.ratesToBase) return [];
+    const base = fxSnapshot.baseCurrency;
+    const candidates = ["EUR", "USD", "GBP", "RON"].filter((c) => c !== base);
+    return candidates
+      .map((ccy) => {
+        const rateToBase = fxSnapshot.ratesToBase[ccy];
+        if (!rateToBase || rateToBase <= 0) return null;
+        return {
+          pair: `1 ${ccy}`,
+          value: `${rateToBase.toFixed(4)} ${base}`,
+        };
+      })
+      .filter((x): x is { pair: string; value: string } => x !== null)
+      .slice(0, 3);
+  }, [fxSnapshot]);
 
   const handleRoleSwitch = async (role: string) => {
     try {
@@ -620,12 +762,12 @@ export function TopMegaMenu() {
             aria-hidden="true"
           />
 
-          <div className="absolute left-0 right-0 top-11 z-40 border-b border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#111113] shadow-2xl">
-            {/* Optional Quick Filter Header when viewing All Modules */}
+          <div className="absolute left-0 right-0 top-11 z-40 border-b border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#111113] shadow-xl">
+            {/* Quick Transaction-Code Filter Header when viewing All Modules */}
             {openDomain === "all" && (
               <div className="border-b border-slate-100 dark:border-zinc-800/80 bg-[#F8FAFC] dark:bg-[#09090B]/60">
                 <div className="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2">
-                  <div className="relative flex-1 max-w-sm">
+                  <div className="relative flex-1 max-w-md">
                     <Search
                       className="h-3.5 w-3.5 text-slate-400 dark:text-zinc-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
                       strokeWidth={1.5}
@@ -635,117 +777,380 @@ export function TopMegaMenu() {
                       type="text"
                       value={moduleFilter}
                       onChange={(e) => setModuleFilter(e.target.value)}
-                      placeholder="Filter modules or transaction codes (e.g. PO-01, Stripe, AQL)..."
-                      className="w-full h-7 pl-8 pr-3 text-xs rounded-[4px] border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#111113] text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 focus:outline-none focus:border-[#002B5B] dark:focus:border-[#38BDF8]"
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" && firstFilteredItem) {
+                          e.preventDefault();
+                          goTo(firstFilteredItem.href);
+                        }
+                      }}
+                      placeholder="Jump by transaction code or module (e.g. PO-01, AP-02, QA-03, SY-03)..."
+                      className="w-full h-7 pl-8 pr-24 text-xs rounded-[4px] border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#111113] text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 focus:outline-none focus:border-[#002B5B] dark:focus:border-[#38BDF8]"
                     />
+                    {firstFilteredItem && (
+                      <span className="absolute right-2 top-1/2 -translate-y-1/2 font-mono text-[10px] text-[#002B5B] dark:text-[#38BDF8] bg-[#EFF6FF] dark:bg-[#0A4D96]/30 border border-[#002B5B]/20 dark:border-[#38BDF8]/30 px-1.5 py-px rounded-[2px] pointer-events-none">
+                        ↵ {firstFilteredItem.code}
+                      </span>
+                    )}
                   </div>
-                  <span className="font-mono text-[10.5px] text-slate-400 dark:text-zinc-500">
-                    {domains.reduce((sum, d) => sum + d.items.length, 0)} authorized modules
-                  </span>
+                  <div className="flex items-center gap-3 font-mono text-[10.5px] text-slate-500 dark:text-zinc-400 tabular-nums">
+                    <span>{allAuthorizedItems.length} authorized modules</span>
+                    {canReadOrders && <span>· {comenzi.length} POs</span>}
+                    {canReadInvoices && <span>· {scadenteCount} AP due</span>}
+                    {canReadNcrs && <span>· {openNcrsCount} open NCR</span>}
+                  </div>
                 </div>
               </div>
             )}
 
-            {/* Main 2-Zone Grid: Left Modules + Right Workspace Context Rail */}
+            {/* Main 2-Zone Grid: Left Modules & Live Domain Queue + Right Workspace Rail */}
             <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-100 dark:divide-zinc-800/80">
-              {/* Left Zone: Structured Domain Columns */}
-              <div
-                className={cn(
-                  "p-4 lg:col-span-9 grid gap-5",
-                  openDomain === "all" ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" : "grid-cols-1"
-                )}
-              >
-                {displayedDomains.length === 0 ? (
-                  <div className="py-6 text-xs text-slate-500 dark:text-zinc-400">
-                    No authorized modules match &ldquo;{moduleFilter}&rdquo;.
-                  </div>
-                ) : (
-                  displayedDomains.map((domain) => (
-                    <div key={domain.key} className="space-y-2">
-                      <div className="flex items-center justify-between px-2 pb-1 border-b border-slate-100 dark:border-zinc-800/80">
-                        <div>
-                          <div className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-800 dark:text-zinc-200">
-                            {domain.label}
-                          </div>
-                          {openDomain !== "all" && (
-                            <div className="text-[11px] text-slate-500 dark:text-zinc-400">
-                              {domain.subtitle}
+              {/* Left Zone: Structured Domain Columns + Live Operational Context */}
+              <div className="p-4 lg:col-span-9 space-y-4">
+                <div
+                  className={cn(
+                    "grid gap-5",
+                    openDomain === "all"
+                      ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+                      : "grid-cols-1"
+                  )}
+                >
+                  {displayedDomains.length === 0 ? (
+                    <div className="py-6 text-xs text-slate-500 dark:text-zinc-400">
+                      No authorized modules match &ldquo;{moduleFilter}&rdquo;.
+                    </div>
+                  ) : (
+                    displayedDomains.map((domain) => (
+                      <div key={domain.key} className="space-y-2">
+                        <div className="flex items-center justify-between px-2 pb-1 border-b border-slate-100 dark:border-zinc-800/80">
+                          <div>
+                            <div className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-800 dark:text-zinc-200">
+                              {domain.label}
                             </div>
+                            {openDomain !== "all" && (
+                              <div className="text-[11px] text-slate-500 dark:text-zinc-400">
+                                {domain.subtitle}
+                              </div>
+                            )}
+                          </div>
+                          {domain.badgeCount !== undefined && domain.badgeCount > 0 && (
+                            <span className="px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded-[3px] bg-amber-500/15 text-amber-700 dark:text-amber-400 tabular-nums">
+                              {domain.badgeCount} pending
+                            </span>
                           )}
                         </div>
-                        {domain.badgeCount !== undefined && domain.badgeCount > 0 && (
-                          <span className="px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded-[3px] bg-amber-500/15 text-amber-700 dark:text-amber-400">
-                            {domain.badgeCount} pending
-                          </span>
-                        )}
-                      </div>
 
-                      <div
-                        className={cn(
-                          "grid gap-1",
-                          openDomain !== "all" ? "grid-cols-1 sm:grid-cols-3" : "grid-cols-1"
-                        )}
-                      >
-                        {domain.items.map((item) => {
-                          const isActive =
-                            item.href === "/"
-                              ? location.pathname === "/" || location.pathname === "/home"
-                              : location.pathname === item.href ||
-                                (item.href !== "/procurement/orders" &&
-                                  location.pathname.startsWith(item.href));
+                        <div
+                          className={cn(
+                            "grid gap-1",
+                            openDomain !== "all" ? "grid-cols-1 sm:grid-cols-3" : "grid-cols-1"
+                          )}
+                        >
+                          {domain.items.map((item) => {
+                            const isActive =
+                              item.href === "/"
+                                ? location.pathname === "/" || location.pathname === "/home"
+                                : location.pathname === item.href ||
+                                  (item.href !== "/procurement/orders" &&
+                                    location.pathname.startsWith(item.href));
 
-                          return (
-                            <button
-                              key={item.href}
-                              type="button"
-                              onClick={() => goTo(item.href)}
-                              className={cn(
-                                "group w-full text-left flex items-start gap-2.5 p-2 rounded-[4px] border transition-colors cursor-pointer",
-                                isActive
-                                  ? "border-[#002B5B]/25 bg-[#EFF6FF]/70 dark:border-[#38BDF8]/30 dark:bg-[#0A4D96]/15"
-                                  : "border-transparent hover:border-slate-200 dark:hover:border-zinc-800 hover:bg-[#F8FAFC] dark:hover:bg-[#18181B]"
-                              )}
-                            >
-                              <span
+                            return (
+                              <button
+                                key={item.href}
+                                type="button"
+                                onClick={() => goTo(item.href)}
                                 className={cn(
-                                  "mt-0.5 p-1.5 rounded-[4px] border shrink-0 transition-colors",
+                                  "group w-full text-left flex items-start gap-2.5 p-2 rounded-[4px] border transition-colors cursor-pointer",
                                   isActive
-                                    ? "bg-[#002B5B] text-white border-[#002B5B] dark:bg-[#38BDF8] dark:text-[#09090B] dark:border-[#38BDF8]"
-                                    : "bg-white dark:bg-[#09090B] border-slate-200 dark:border-zinc-800 text-[#002B5B] dark:text-[#38BDF8] group-hover:border-[#002B5B]/30 dark:group-hover:border-[#38BDF8]/40"
+                                    ? "border-[#002B5B]/25 bg-[#EFF6FF]/70 dark:border-[#38BDF8]/30 dark:bg-[#0A4D96]/15"
+                                    : "border-transparent hover:border-slate-200 dark:hover:border-zinc-800 hover:bg-[#F8FAFC] dark:hover:bg-[#18181B]"
                                 )}
                               >
-                                {item.icon}
-                              </span>
-                              <span className="min-w-0 flex-1">
-                                <span className="flex items-center justify-between gap-2">
-                                  <span className="text-xs font-semibold text-slate-900 dark:text-zinc-100 truncate">
-                                    {item.label}
-                                  </span>
-                                  <span className="flex items-center gap-1 shrink-0">
-                                    {item.badgeCount !== undefined && item.badgeCount > 0 && (
-                                      <span className="px-1.5 py-px text-[9.5px] font-mono font-semibold rounded-[2px] bg-amber-500/15 text-amber-700 dark:text-amber-400">
-                                        {item.badgeCount}
+                                <span
+                                  className={cn(
+                                    "mt-0.5 p-1.5 rounded-[4px] border shrink-0 transition-colors",
+                                    isActive
+                                      ? "bg-[#002B5B] text-white border-[#002B5B] dark:bg-[#38BDF8] dark:text-[#09090B] dark:border-[#38BDF8]"
+                                      : "bg-white dark:bg-[#09090B] border-slate-200 dark:border-zinc-800 text-[#002B5B] dark:text-[#38BDF8] group-hover:border-[#002B5B]/30 dark:group-hover:border-[#38BDF8]/40"
+                                  )}
+                                >
+                                  {item.icon}
+                                </span>
+                                <span className="min-w-0 flex-1">
+                                  <span className="flex items-center justify-between gap-2">
+                                    <span className="text-xs font-semibold text-slate-900 dark:text-zinc-100 truncate">
+                                      {item.label}
+                                    </span>
+                                    <span className="flex items-center gap-1 shrink-0">
+                                      {item.badgeCount !== undefined && item.badgeCount > 0 && (
+                                        <span className="px-1.5 py-px text-[9.5px] font-mono font-semibold rounded-[2px] bg-amber-500/15 text-amber-700 dark:text-amber-400 tabular-nums">
+                                          {item.badgeCount}
+                                        </span>
+                                      )}
+                                      <span className="font-mono text-[9.5px] text-slate-400 dark:text-zinc-500">
+                                        {item.code}
                                       </span>
-                                    )}
-                                    <span className="font-mono text-[9.5px] text-slate-400 dark:text-zinc-500">
-                                      {item.code}
                                     </span>
                                   </span>
+                                  <span className="block text-[11px] text-slate-500 dark:text-zinc-400 truncate mt-0.5">
+                                    {item.description}
+                                  </span>
                                 </span>
-                                <span className="block text-[11px] text-slate-500 dark:text-zinc-400 truncate mt-0.5">
-                                  {item.description}
-                                </span>
-                              </span>
-                            </button>
-                          );
-                        })}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                {/* Live Domain Operational Summary & Actionable Deep-Links (100% Real PostgreSQL Data) */}
+                {openDomain === "procurement" && canReadOrders && (
+                  <div className="pt-3 border-t border-slate-100 dark:border-zinc-800/80 space-y-2.5">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      <div className="px-2.5 py-1.5 rounded-[4px] border border-slate-200/80 dark:border-zinc-800 bg-[#F8FAFC] dark:bg-[#09090B]/60">
+                        <div className="text-[10px] uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                          Total Orders
+                        </div>
+                        <div className="text-sm font-mono font-semibold text-slate-900 dark:text-zinc-100 tabular-nums">
+                          {comenzi.length}
+                        </div>
+                      </div>
+                      <div className="px-2.5 py-1.5 rounded-[4px] border border-slate-200/80 dark:border-zinc-800 bg-[#F8FAFC] dark:bg-[#09090B]/60">
+                        <div className="text-[10px] uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                          Pending Approval
+                        </div>
+                        <div className="text-sm font-mono font-semibold text-amber-700 dark:text-amber-400 tabular-nums">
+                          {pendingOrdersCount}
+                        </div>
+                      </div>
+                      <div className="px-2.5 py-1.5 rounded-[4px] border border-slate-200/80 dark:border-zinc-800 bg-[#F8FAFC] dark:bg-[#09090B]/60">
+                        <div className="text-[10px] uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                          In Transit
+                        </div>
+                        <div className="text-sm font-mono font-semibold text-sky-700 dark:text-sky-400 tabular-nums">
+                          {inTransitOrdersCount}
+                        </div>
+                      </div>
+                      <div className="px-2.5 py-1.5 rounded-[4px] border border-slate-200/80 dark:border-zinc-800 bg-[#F8FAFC] dark:bg-[#09090B]/60">
+                        <div className="text-[10px] uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                          Committed ({reportingCurrency})
+                        </div>
+                        <div className="text-sm font-mono font-semibold text-slate-900 dark:text-zinc-100 tabular-nums truncate">
+                          {committedVolumeReporting !== null
+                            ? formatCurrency(committedVolumeReporting, reportingCurrency)
+                            : "—"}
+                        </div>
                       </div>
                     </div>
-                  ))
+
+                    {pendingOrders.length > 0 && (
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 px-1">
+                          <span>Pending PO Approvals (Live Queue)</span>
+                          <button
+                            type="button"
+                            onClick={() => goTo("/procurement/orders")}
+                            className="text-[#002B5B] dark:text-[#38BDF8] hover:underline cursor-pointer"
+                          >
+                            View all {pendingOrdersCount} →
+                          </button>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+                          {pendingOrders.slice(0, 3).map((po) => (
+                            <button
+                              key={po.id}
+                              type="button"
+                              onClick={() => goTo(`/procurement/orders/${po.id}`)}
+                              className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-[4px] border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-[#111113] hover:border-[#002B5B]/40 dark:hover:border-[#38BDF8]/40 text-left transition-colors cursor-pointer"
+                            >
+                              <div className="min-w-0">
+                                <div className="text-[11.5px] font-mono font-semibold text-slate-900 dark:text-zinc-100 truncate">
+                                  {po.numarComanda}
+                                </div>
+                                <div className="text-[10px] text-slate-500 dark:text-zinc-400 truncate">
+                                  {po.depozit}
+                                </div>
+                              </div>
+                              <div className="text-[11px] font-mono font-semibold text-slate-700 dark:text-zinc-200 shrink-0 tabular-nums">
+                                {formatCurrency(po.valoareTotalaEstimata ?? 0, po.moneda || "RON")}
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 )}
+
+                {openDomain === "finance" && canReadInvoices && (
+                  <div className="pt-3 border-t border-slate-100 dark:border-zinc-800/80 space-y-2.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <div className="px-2.5 py-1.5 rounded-[4px] border border-slate-200/80 dark:border-zinc-800 bg-[#F8FAFC] dark:bg-[#09090B]/60">
+                        <div className="text-[10px] uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                          Due / Unmatched AP
+                        </div>
+                        <div className="text-sm font-mono font-semibold text-amber-700 dark:text-amber-400 tabular-nums">
+                          {scadenteCount}
+                        </div>
+                      </div>
+                      <div className="px-2.5 py-1.5 rounded-[4px] border border-slate-200/80 dark:border-zinc-800 bg-[#F8FAFC] dark:bg-[#09090B]/60">
+                        <div className="text-[10px] uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                          Blocked Vendor Hold
+                        </div>
+                        <div className="text-sm font-mono font-semibold text-rose-700 dark:text-rose-400 tabular-nums">
+                          {blockedVendorInvoicesCount}
+                        </div>
+                      </div>
+                      <div className="px-2.5 py-1.5 rounded-[4px] border border-slate-200/80 dark:border-zinc-800 bg-[#F8FAFC] dark:bg-[#09090B]/60">
+                        <div className="text-[10px] uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                          Due Exposure ({reportingCurrency})
+                        </div>
+                        <div className="text-sm font-mono font-semibold text-slate-900 dark:text-zinc-100 tabular-nums truncate">
+                          {dueExposureReporting !== null
+                            ? formatCurrency(dueExposureReporting, reportingCurrency)
+                            : "—"}
+                        </div>
+                      </div>
+                    </div>
+
+                    {facturiScadente.length > 0 && (
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 px-1">
+                          <span>Due Supplier Invoices (3-Way Match Queue)</span>
+                          <button
+                            type="button"
+                            onClick={() => goTo("/finance/invoices")}
+                            className="text-[#002B5B] dark:text-[#38BDF8] hover:underline cursor-pointer"
+                          >
+                            Open AP ledger →
+                          </button>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+                          {facturiScadente.slice(0, 3).map((inv) => (
+                            <button
+                              key={inv.id}
+                              type="button"
+                              onClick={() =>
+                                goTo(`/finance/reconciliation-3way?invoiceId=${inv.id}`)
+                              }
+                              className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-[4px] border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-[#111113] hover:border-[#002B5B]/40 dark:hover:border-[#38BDF8]/40 text-left transition-colors cursor-pointer"
+                            >
+                              <div className="min-w-0">
+                                <div className="text-[11.5px] font-mono font-semibold text-slate-900 dark:text-zinc-100 truncate">
+                                  {inv.serieSiNumar}
+                                </div>
+                                <div className="text-[10px] text-slate-500 dark:text-zinc-400 truncate">
+                                  Due {inv.dataScadenta}
+                                </div>
+                              </div>
+                              <div className="text-[11px] font-mono font-semibold text-slate-700 dark:text-zinc-200 shrink-0 tabular-nums">
+                                {formatCurrency(
+                                  inv.restDePlata ?? inv.valoareTotala ?? 0,
+                                  inv.moneda || "RON"
+                                )}
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {openDomain === "quality" && canReadNcrs && (
+                  <div className="pt-3 border-t border-slate-100 dark:border-zinc-800/80 space-y-2.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <div className="px-2.5 py-1.5 rounded-[4px] border border-slate-200/80 dark:border-zinc-800 bg-[#F8FAFC] dark:bg-[#09090B]/60">
+                        <div className="text-[10px] uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                          Total NCR-8D
+                        </div>
+                        <div className="text-sm font-mono font-semibold text-slate-900 dark:text-zinc-100 tabular-nums">
+                          {ncrs.length}
+                        </div>
+                      </div>
+                      <div className="px-2.5 py-1.5 rounded-[4px] border border-slate-200/80 dark:border-zinc-800 bg-[#F8FAFC] dark:bg-[#09090B]/60">
+                        <div className="text-[10px] uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                          Active / Open
+                        </div>
+                        <div className="text-sm font-mono font-semibold text-amber-700 dark:text-amber-400 tabular-nums">
+                          {openNcrsCount}
+                        </div>
+                      </div>
+                      <div className="px-2.5 py-1.5 rounded-[4px] border border-slate-200/80 dark:border-zinc-800 bg-[#F8FAFC] dark:bg-[#09090B]/60">
+                        <div className="text-[10px] uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                          Escalated
+                        </div>
+                        <div className="text-sm font-mono font-semibold text-rose-700 dark:text-rose-400 tabular-nums">
+                          {escalatedNcrsCount}
+                        </div>
+                      </div>
+                    </div>
+
+                    {openNcrs.length > 0 && (
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 px-1">
+                          <span>Active NCR-8D Exceptions</span>
+                          <button
+                            type="button"
+                            onClick={() => goTo("/quality/ncr")}
+                            className="text-[#002B5B] dark:text-[#38BDF8] hover:underline cursor-pointer"
+                          >
+                            Open NCR log →
+                          </button>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+                          {openNcrs.slice(0, 3).map((ncr) => (
+                            <button
+                              key={ncr.idNcr}
+                              type="button"
+                              onClick={() => goTo("/quality/ncr")}
+                              className="flex flex-col gap-0.5 px-2.5 py-1.5 rounded-[4px] border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-[#111113] hover:border-[#002B5B]/40 dark:hover:border-[#38BDF8]/40 text-left transition-colors cursor-pointer"
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-[11px] font-mono font-semibold text-slate-900 dark:text-zinc-100">
+                                  {formatDisplayId(ncr.idNcr, { prefix: "NCR" })}
+                                </span>
+                                <span className="text-[9.5px] font-mono uppercase text-amber-700 dark:text-amber-400">
+                                  {ncr.stareNcr}
+                                </span>
+                              </div>
+                              <div className="text-[10.5px] text-slate-500 dark:text-zinc-400 truncate">
+                                {ncr.cauzaRadacina || "Root cause pending analysis"}
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {(openDomain === "overview" || openDomain === "system") &&
+                  fxSummaryPairs.length > 0 && (
+                    <div className="pt-3 border-t border-slate-100 dark:border-zinc-800/80">
+                      <div className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-2 rounded-[4px] border border-slate-200/80 dark:border-zinc-800 bg-[#F8FAFC] dark:bg-[#09090B]/60">
+                        <div className="flex items-center gap-2 text-[10.5px] font-mono text-slate-500 dark:text-zinc-400">
+                          <span className="font-semibold text-slate-800 dark:text-zinc-200">
+                            LIVE FX
+                          </span>
+                          <span>·</span>
+                          <span>{fxSnapshot?.source || "BNR"}</span>
+                          {fxSnapshot?.asOfDate && <span>({fxSnapshot.asOfDate})</span>}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-slate-800 dark:text-zinc-200 tabular-nums">
+                          {fxSummaryPairs.map((item) => (
+                            <span key={item.pair}>
+                              {item.pair} = <strong>{item.value}</strong>
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
               </div>
 
-              {/* Right Rail: Quick Actions + Pinned Bookmarks (100% Real State) */}
+              {/* Right Rail: Contextual Quick Actions + Recent History + Pinned Bookmarks */}
               <div className="p-4 lg:col-span-3 bg-[#F8FAFC]/70 dark:bg-[#09090B]/50 flex flex-col justify-between gap-4">
                 <div className="space-y-4">
                   {/* Direct Workflow Actions */}
@@ -754,50 +1159,92 @@ export function TopMegaMenu() {
                       Quick Actions
                     </div>
                     <div className="space-y-1">
-                      {canCreateOrder && (
+                      {canCreateOrder &&
+                        (openDomain === "all" ||
+                          openDomain === "overview" ||
+                          openDomain === "procurement") && (
+                          <button
+                            type="button"
+                            onClick={() => goTo("/procurement/orders/new")}
+                            className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-[4px] border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#111113] hover:border-[#002B5B]/40 dark:hover:border-[#38BDF8]/40 text-xs font-medium text-slate-800 dark:text-zinc-200 transition-colors cursor-pointer"
+                          >
+                            <span className="inline-flex items-center gap-1.5">
+                              <Plus
+                                className="h-3.5 w-3.5 text-[#002B5B] dark:text-[#38BDF8]"
+                                strokeWidth={1.75}
+                              />
+                              <span>New Purchase Order</span>
+                            </span>
+                            <ArrowUpRight className="h-3 w-3 text-slate-400" strokeWidth={1.5} />
+                          </button>
+                        )}
+                      {canReadInvoices &&
+                        (openDomain === "all" ||
+                          openDomain === "overview" ||
+                          openDomain === "finance") && (
+                          <button
+                            type="button"
+                            onClick={() => goTo("/finance/reconciliation-3way")}
+                            className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-[4px] border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#111113] hover:border-[#002B5B]/40 dark:hover:border-[#38BDF8]/40 text-xs font-medium text-slate-800 dark:text-zinc-200 transition-colors cursor-pointer"
+                          >
+                            <span className="inline-flex items-center gap-1.5">
+                              <Scale
+                                className="h-3.5 w-3.5 text-[#002B5B] dark:text-[#38BDF8]"
+                                strokeWidth={1.75}
+                              />
+                              <span>Run 3-Way Match</span>
+                            </span>
+                            <ArrowUpRight className="h-3 w-3 text-slate-400" strokeWidth={1.5} />
+                          </button>
+                        )}
+                      {canAccessModule(currentRole, "finance_payments") &&
+                        (openDomain === "all" ||
+                          openDomain === "overview" ||
+                          openDomain === "finance") && (
+                          <button
+                            type="button"
+                            onClick={() => goTo("/finance/payment-orders")}
+                            className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-[4px] border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#111113] hover:border-[#002B5B]/40 dark:hover:border-[#38BDF8]/40 text-xs font-medium text-slate-800 dark:text-zinc-200 transition-colors cursor-pointer"
+                          >
+                            <span className="inline-flex items-center gap-1.5">
+                              <CreditCard
+                                className="h-3.5 w-3.5 text-[#002B5B] dark:text-[#38BDF8]"
+                                strokeWidth={1.75}
+                              />
+                              <span>Treasury &amp; Stripe</span>
+                            </span>
+                            <ArrowUpRight className="h-3 w-3 text-slate-400" strokeWidth={1.5} />
+                          </button>
+                        )}
+                      {canAccessModule(currentRole, "quality_suppliers") &&
+                        openDomain === "quality" && (
+                          <button
+                            type="button"
+                            onClick={() => goTo("/quality/suppliers")}
+                            className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-[4px] border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#111113] hover:border-[#002B5B]/40 dark:hover:border-[#38BDF8]/40 text-xs font-medium text-slate-800 dark:text-zinc-200 transition-colors cursor-pointer"
+                          >
+                            <span className="inline-flex items-center gap-1.5">
+                              <Users
+                                className="h-3.5 w-3.5 text-[#002B5B] dark:text-[#38BDF8]"
+                                strokeWidth={1.75}
+                              />
+                              <span>Register / Audit Supplier</span>
+                            </span>
+                            <ArrowUpRight className="h-3 w-3 text-slate-400" strokeWidth={1.5} />
+                          </button>
+                        )}
+                      {openDomain === "system" && (
                         <button
                           type="button"
-                          onClick={() => goTo("/procurement/orders/new")}
+                          onClick={() => goTo("/system/help")}
                           className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-[4px] border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#111113] hover:border-[#002B5B]/40 dark:hover:border-[#38BDF8]/40 text-xs font-medium text-slate-800 dark:text-zinc-200 transition-colors cursor-pointer"
                         >
                           <span className="inline-flex items-center gap-1.5">
-                            <Plus
+                            <BookOpen
                               className="h-3.5 w-3.5 text-[#002B5B] dark:text-[#38BDF8]"
                               strokeWidth={1.75}
                             />
-                            <span>New Purchase Order</span>
-                          </span>
-                          <ArrowUpRight className="h-3 w-3 text-slate-400" strokeWidth={1.5} />
-                        </button>
-                      )}
-                      {canReadInvoices && (
-                        <button
-                          type="button"
-                          onClick={() => goTo("/finance/reconciliation-3way")}
-                          className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-[4px] border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#111113] hover:border-[#002B5B]/40 dark:hover:border-[#38BDF8]/40 text-xs font-medium text-slate-800 dark:text-zinc-200 transition-colors cursor-pointer"
-                        >
-                          <span className="inline-flex items-center gap-1.5">
-                            <Scale
-                              className="h-3.5 w-3.5 text-[#002B5B] dark:text-[#38BDF8]"
-                              strokeWidth={1.75}
-                            />
-                            <span>Run 3-Way Match</span>
-                          </span>
-                          <ArrowUpRight className="h-3 w-3 text-slate-400" strokeWidth={1.5} />
-                        </button>
-                      )}
-                      {canAccessModule(currentRole, "finance_payments") && (
-                        <button
-                          type="button"
-                          onClick={() => goTo("/finance/payment-orders")}
-                          className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-[4px] border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#111113] hover:border-[#002B5B]/40 dark:hover:border-[#38BDF8]/40 text-xs font-medium text-slate-800 dark:text-zinc-200 transition-colors cursor-pointer"
-                        >
-                          <span className="inline-flex items-center gap-1.5">
-                            <CreditCard
-                              className="h-3.5 w-3.5 text-[#002B5B] dark:text-[#38BDF8]"
-                              strokeWidth={1.75}
-                            />
-                            <span>Treasury &amp; Stripe</span>
+                            <span>Pipeline Diagrams &amp; Guide</span>
                           </span>
                           <ArrowUpRight className="h-3 w-3 text-slate-400" strokeWidth={1.5} />
                         </button>
@@ -805,7 +1252,34 @@ export function TopMegaMenu() {
                     </div>
                   </div>
 
-                  {/* Pinned Bookmarks */}
+                  {/* Recently Visited ERP Views (Real Navigation History) */}
+                  {recentRoutes.length > 0 && (
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
+                        <span className="inline-flex items-center gap-1">
+                          <Clock className="h-3 w-3 text-slate-400" strokeWidth={1.75} />
+                          <span>Recent ({recentRoutes.length})</span>
+                        </span>
+                      </div>
+                      <div className="space-y-0.5">
+                        {recentRoutes.slice(0, 4).map((entry) => (
+                          <button
+                            key={entry.path}
+                            type="button"
+                            onClick={() => goTo(entry.path)}
+                            className="w-full flex items-center justify-between gap-2 px-2 py-1 rounded-[3px] hover:bg-slate-200/60 dark:hover:bg-zinc-800/70 text-[11.5px] text-slate-700 dark:text-zinc-300 transition-colors cursor-pointer"
+                          >
+                            <span className="truncate font-medium">{entry.label}</span>
+                            <span className="font-mono text-[9.5px] text-slate-400 dark:text-zinc-500 shrink-0">
+                              {entry.code}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Pinned Bookmarks with 1-Click Unpin */}
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
                       <span className="inline-flex items-center gap-1">
@@ -818,20 +1292,32 @@ export function TopMegaMenu() {
                         Star any page in the breadcrumb bar to pin it here for 1-click access.
                       </p>
                     ) : (
-                      <div className="space-y-1 max-h-32 overflow-y-auto">
+                      <div className="space-y-0.5 max-h-28 overflow-y-auto">
                         {pins.slice(0, 5).map((pin) => (
-                          <button
+                          <div
                             key={pin.id}
-                            type="button"
-                            onClick={() => goTo(`${pin.path}${pin.search || ""}`)}
-                            className="w-full flex items-center justify-between gap-2 px-2 py-1 rounded-[3px] hover:bg-slate-200/60 dark:hover:bg-zinc-800/70 text-[11.5px] text-slate-700 dark:text-zinc-300 transition-colors cursor-pointer"
+                            className="group flex items-center justify-between gap-1 px-2 py-1 rounded-[3px] hover:bg-slate-200/60 dark:hover:bg-zinc-800/70 text-[11.5px] text-slate-700 dark:text-zinc-300 transition-colors"
                           >
-                            <span className="truncate font-medium">{pin.label}</span>
-                            <ArrowUpRight
-                              className="h-3 w-3 text-slate-400 shrink-0"
-                              strokeWidth={1.5}
-                            />
-                          </button>
+                            <button
+                              type="button"
+                              onClick={() => goTo(`${pin.path}${pin.search || ""}`)}
+                              className="flex-1 text-left truncate font-medium cursor-pointer"
+                            >
+                              {pin.label}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                removePin(pin.id);
+                              }}
+                              title="Unpin bookmark"
+                              aria-label={`Unpin ${pin.label}`}
+                              className="opacity-0 group-hover:opacity-100 p-0.5 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition-opacity cursor-pointer"
+                            >
+                              <X className="h-3 w-3" strokeWidth={1.75} />
+                            </button>
+                          </div>
                         ))}
                       </div>
                     )}
@@ -840,13 +1326,23 @@ export function TopMegaMenu() {
               </div>
             </div>
 
-            {/* Enterprise Footer Strip */}
+            {/* Enterprise Footer Strip with Live FX Telemetry */}
             <div className="border-t border-slate-100 dark:border-zinc-800/80 bg-[#F8FAFC] dark:bg-[#09090B]/70 px-4 py-1.5">
               <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-slate-500 dark:text-zinc-400">
-                <div className="flex items-center gap-3 font-mono">
+                <div className="flex flex-wrap items-center gap-2.5 font-mono">
                   <span>ROLE: {getRoleCode(currentRole)}</span>
                   <span className="hidden sm:inline">·</span>
-                  <span className="hidden sm:inline">⌘K Command Palette · Esc Close</span>
+                  <span className="hidden sm:inline">CCY: {reportingCurrency}</span>
+                  {fxSummaryPairs[0] && (
+                    <>
+                      <span className="hidden md:inline">·</span>
+                      <span className="hidden md:inline tabular-nums">
+                        {fxSummaryPairs[0].pair} = {fxSummaryPairs[0].value}
+                      </span>
+                    </>
+                  )}
+                  <span className="hidden lg:inline">·</span>
+                  <span className="hidden lg:inline">⌘K Command · ↵ Jump · Esc Close</span>
                 </div>
                 <button
                   type="button"

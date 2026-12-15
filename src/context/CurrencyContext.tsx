@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   DEFAULT_CURRENCIES,
@@ -50,7 +50,19 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
   const queryClient = useQueryClient();
   const [reportingCurrency, setReportingCurrencyState] =
     useState<ReportingCurrency>(readInitialCurrency);
-  const isAuthenticated = authService.isAuthenticated();
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() =>
+    authService.isAuthenticated()
+  );
+
+  useEffect(() => {
+    const syncAuth = () => setIsAuthenticated(authService.isAuthenticated());
+    window.addEventListener("trident:auth-changed", syncAuth);
+    window.addEventListener("storage", syncAuth);
+    return () => {
+      window.removeEventListener("trident:auth-changed", syncAuth);
+      window.removeEventListener("storage", syncAuth);
+    };
+  }, []);
 
   const { data: fxSnapshot = null, isLoading: isLoadingFx } = useQuery({
     queryKey: ["fx-rates", reportingCurrency],

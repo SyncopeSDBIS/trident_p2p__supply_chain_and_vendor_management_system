@@ -27,16 +27,25 @@ export function clearAuthStorage(): void {
     localStorage.removeItem(key);
     sessionStorage.removeItem(key);
   }
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event("trident:auth-changed"));
+  }
 }
 
 function writeAuthSession(data: AuthResponse, persist: boolean): void {
-  clearAuthStorage();
+  for (const key of AUTH_KEYS) {
+    localStorage.removeItem(key);
+    sessionStorage.removeItem(key);
+  }
   const target = persist ? localStorage : sessionStorage;
   // Refresh token is kept exclusively in the backend-managed HttpOnly; SameSite=Strict cookie (never in Web Storage).
   target.setItem("auth_token", data.token);
   target.setItem("auth_user", data.username);
   target.setItem("auth_role", data.role);
   target.setItem("auth_user_id", data.userId);
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event("trident:auth-changed"));
+  }
 }
 
 export const authService = {
