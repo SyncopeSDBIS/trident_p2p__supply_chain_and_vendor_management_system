@@ -11,26 +11,73 @@ This project uses a **polyrepo architecture** paired 1:1 with the Spring Boot 3.
 
 ## Table of Contents
 
-1. [Polyrepo Architecture & Communication](#1-polyrepo-architecture--communication)
-2. [Prerequisites](#2-prerequisites)
-3. [Cloning Both Repositories (Polyrepo Setup)](#3-cloning-both-repositories-polyrepo-setup)
-4. [Environment Configuration & Stripe Test Mode](#4-environment-configuration--stripe-test-mode)
-5. [Running the Application (Backend + Frontend)](#5-running-the-application-backend--frontend)
+1. [Application Screenshots](#1-application-screenshots)
+2. [Polyrepo Architecture & Communication](#2-polyrepo-architecture--communication)
+3. [Prerequisites](#3-prerequisites)
+4. [Cloning Both Repositories (Polyrepo Setup)](#4-cloning-both-repositories-polyrepo-setup)
+5. [Environment Configuration & Stripe Test Mode](#5-environment-configuration--stripe-test-mode)
+6. [Running the Application (Backend + Frontend)](#6-running-the-application-backend--frontend)
    - [Option A: One-Command Full-Stack Launch (Docker + Vite) — Recommended](#option-a-one-command-full-stack-launch-docker--vite--recommended)
    - [Option B: Hybrid Dev Mode (Docker DB/RabbitMQ + Local Java & Vite)](#option-b-hybrid-dev-mode-docker-dbrabbitmq--local-java--vite)
    - [Option C: Local PostgreSQL + Local Backend & Frontend](#option-c-local-postgresql--local-backend--frontend)
    - [Option D: Fast In-Memory H2 Mode (No Docker / No PostgreSQL)](#option-d-fast-in-memory-h2-mode-no-docker--no-postgresql)
    - [Running the Frontend Standalone](#running-the-frontend-standalone)
-6. [Service URLs & Infrastructure Credentials](#6-service-urls--infrastructure-credentials)
-7. [Authentication, Demo Accounts & RBAC Roles](#7-authentication-demo-accounts--rbac-roles)
-8. [Key ERP Features & End-to-End Workflows](#8-key-erp-features--end-to-end-workflows)
-9. [NPM Scripts, Build & Testing](#9-npm-scripts-build--testing)
-10. [Frontend Project Structure](#10-frontend-project-structure)
-11. [Troubleshooting](#11-troubleshooting)
+7. [Service URLs & Infrastructure Credentials](#7-service-urls--infrastructure-credentials)
+8. [Authentication, Demo Accounts & RBAC Roles](#8-authentication-demo-accounts--rbac-roles)
+9. [Key ERP Features & End-to-End Workflows](#9-key-erp-features--end-to-end-workflows)
+10. [NPM Scripts, Build & Testing](#10-npm-scripts-build--testing)
+11. [Frontend Project Structure](#11-frontend-project-structure)
+12. [Troubleshooting](#12-troubleshooting)
 
 ---
 
-## 1. Polyrepo Architecture & Communication
+## 1. Application Screenshots
+
+All screenshots below are captured directly from the live **TRIDENT ERP** application connected to the Spring Boot backend, PostgreSQL database, and live official BNR/ECB FX feeds.
+
+### Enterprise Login Portal (`/login`)
+Adaptive light/dark authentication portal with the 5-act supply chain motion graphic, persistent session (`Keep me signed in`), and live environment telemetry.
+
+![TRIDENT ERP — Enterprise Login Portal](docs/screenshots/01-login-portal.png)
+
+### Operational Command Center (`/`)
+Role-aware workspace overview with live BNR FX-normalized committed PO volume, Pending PO Approvals, 3-Way Match Queue, NCR-8D exception alerts, and authorized ERP modules.
+
+![TRIDENT ERP — Operational Command Center](docs/screenshots/02-command-center.png)
+
+### Control Tower Executive Dashboard (`/dashboard`)
+Live database telemetry with official BNR/ECB FX normalization (`RON`/`EUR`/`USD`/`GBP`/`CHF`), Orders vs. Settled Payments trend chart, actionable deep-linked Action Queue, and System Health.
+
+![TRIDENT ERP — Control Tower Executive Dashboard](docs/screenshots/03-executive-dashboard.png)
+
+### Purchase Orders Register (`/procurement/orders`)
+Dynamic multi-currency P2P order ledger with per-column faceted filters, interactive status metadata popovers, slide-over inspection drawer, and lifecycle actions.
+
+![TRIDENT ERP — Purchase Orders Register](docs/screenshots/04-purchase-orders.png)
+
+### 3-Way Matching Reconciliation Wizard (`/finance/reconciliation-3way`)
+Automated line-by-line variance verification across Purchase Order (PO), Goods Receipt (NIR), and Supplier Invoice with ±2% ex-VAT tolerance enforcement.
+
+![TRIDENT ERP — 3-Way Matching Reconciliation Wizard](docs/screenshots/05-three-way-match.png)
+
+### Approved Vendor List — Suppliers & Quality (`/quality/suppliers`)
+Supplier master register with settlement IBAN, billing currency, monthly ISO quality scorecards, AVL qualification workflow, and master data management.
+
+![TRIDENT ERP — Approved Vendor List](docs/screenshots/06-suppliers-avl.png)
+
+### Spring Data REST HATEOAS Explorer (`/system/data-rest`)
+Richardson Level 3 HAL/JSON hypermedia navigator for audit and resource inspection, featuring `_links` traversal, `/search` query builder, Copy as `cURL`, and live response diffing.
+
+![TRIDENT ERP — Spring Data REST HATEOAS Explorer](docs/screenshots/07-data-rest-explorer.png)
+
+### ERP Workflow & Reference Guide (`/system/help`)
+Auto-updated living documentation powered by backend Java domain enums, live PostgreSQL state counts, interactive pipeline diagrams, and the complete 64-state dictionary.
+
+![TRIDENT ERP — ERP Workflow & Reference Guide](docs/screenshots/08-workflow-help-center.png)
+
+---
+
+## 2. Polyrepo Architecture & Communication
 
 Both repositories live as **sibling folders** inside a shared parent workspace directory:
 
@@ -55,7 +102,7 @@ Browser (http://localhost:5173)
 
 ---
 
-## 2. Prerequisites
+## 3. Prerequisites
 
 - **Node.js 20+** (Node 22 LTS recommended) and **npm**
 - **Git**
@@ -74,7 +121,7 @@ java -version
 
 ---
 
-## 3. Cloning Both Repositories (Polyrepo Setup)
+## 4. Cloning Both Repositories (Polyrepo Setup)
 
 Clone both sibling repositories into the same parent directory:
 
@@ -97,7 +144,7 @@ npm install
 
 ---
 
-## 4. Environment Configuration & Stripe Test Mode
+## 5. Environment Configuration & Stripe Test Mode
 
 ### Frontend (`.env.local` — never committed to Git)
 
@@ -133,7 +180,7 @@ stripe listen --forward-to http://localhost:8080/api/v1/payments/webhook
 
 ---
 
-## 5. Running the Application (Backend + Frontend)
+## 6. Running the Application (Backend + Frontend)
 
 ### Option A: One-Command Full-Stack Launch (Docker + Vite) — *Recommended*
 
@@ -235,7 +282,7 @@ npm run dev:ui
 
 ---
 
-## 6. Service URLs & Infrastructure Credentials
+## 7. Service URLs & Infrastructure Credentials
 
 | Service | URL | Credentials / Notes |
 | :--- | :--- | :--- |
@@ -249,7 +296,7 @@ npm run dev:ui
 
 ---
 
-## 7. Authentication, Demo Accounts & RBAC Roles
+## 8. Authentication, Demo Accounts & RBAC Roles
 
 When the backend starts with `SECURITY_SEED_DEFAULT_USERS=true`, 5 canonical RBAC accounts are seeded automatically:
 
@@ -267,7 +314,7 @@ When the backend starts with `SECURITY_SEED_DEFAULT_USERS=true`, 5 canonical RBA
 
 ---
 
-## 8. Key ERP Features & End-to-End Workflows
+## 9. Key ERP Features & End-to-End Workflows
 
 - **Control Tower Dashboard (`/dashboard`)**: Live PostgreSQL KPIs, ECB/BNR multi-currency FX normalization (`RON`/`EUR`/`USD`), grouped trend chart, actionable deep-linked Action Queue, and System Health telemetry.
 - **Navigation & Productivity**: Switchable **Sidebar Rail** and **Enterprise Mega-Menu**, declarative **Breadcrumbs Bar** with entity siblings, pinned Quick Access bookmarks, **`Ctrl+K` Command Palette**, and adaptive **Dark / Light Mode**.
@@ -283,7 +330,7 @@ When the backend starts with `SECURITY_SEED_DEFAULT_USERS=true`, 5 canonical RBA
 
 ---
 
-## 9. NPM Scripts, Build & Testing
+## 10. NPM Scripts, Build & Testing
 
 Run from the frontend repository root:
 
@@ -303,7 +350,7 @@ Run from the frontend repository root:
 
 ---
 
-## 10. Frontend Project Structure
+## 11. Frontend Project Structure
 
 ```text
 trident_p2p__supply_chain_and_vendor_management_system/
@@ -332,7 +379,7 @@ trident_p2p__supply_chain_and_vendor_management_system/
 
 ---
 
-## 11. Troubleshooting
+## 12. Troubleshooting
 
 1. **`[Full-Stack] Backend repository not found (missing docker-compose.yml)`**
    - Ensure you cloned [supply_chain_and_vendor_management_system](https://github.com/SyncopeSDBIS/supply_chain_and_vendor_management_system) as a sibling folder, or set `BACKEND_REPO_DIR` in `.env.local`.
