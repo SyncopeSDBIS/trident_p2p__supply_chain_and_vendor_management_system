@@ -101,6 +101,19 @@ Browser (http://localhost:5173)
              └──► Stripe API (Test Mode PaymentIntents & Webhooks)
 ```
 
+### Frontend Architectural Pattern (Layered Component-Based SPA / MVVM-like)
+
+Rather than classic imperative MVC, the React 18 frontend follows a **Layered Component-Based SPA architecture with Unidirectional Data Flow** (conceptually aligned with **MVVM — Model–View–ViewModel**), paired with **Spring Web MVC + Modular Monolith (DDD/CQRS)** on the backend:
+
+| Layer | Location in `src/` | Responsibility |
+| :--- | :--- | :--- |
+| **Model & Data Access** | `src/models/*.models.ts`, `src/services/*.ts` | TypeScript DTO contracts, Zod validation schemas, centralized Axios client (`apiClient.ts`) & 15 domain API services |
+| **ViewModel / State & Logic** | `src/hooks/*`, `TanStack Query`, `src/store/useUiStore.ts` (Zustand), `src/context/*` | Server-state caching & invalidation, workflow mutations, UI preferences, live FX (`CurrencyContext`), and multi-tab sync (`BroadcastChannel`) |
+| **View (Presentation)** | `src/views/**`, `src/components/**` | Declarative React UI views, domain widgets (`DataTable`, `TopMegaMenu`, `StatusBadge`), and Radix/Tailwind primitives (`UI = f(state)`) |
+| **Router / Access Control** | `src/routes/AppRouter.tsx`, `ProtectedRoute.tsx` | Declarative lazy-loaded routing and RBAC role guards |
+
+For the full end-to-end communication blueprint, Axios Single-Flight JWT refresh flow, and service catalog, see [FRONTEND_BACKEND_INTEGRATION_GUIDE.md](FRONTEND_BACKEND_INTEGRATION_GUIDE.md).
+
 ---
 
 ## 3. Prerequisites
